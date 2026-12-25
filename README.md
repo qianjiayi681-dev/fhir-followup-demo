@@ -16,9 +16,7 @@
 
 *真实运行截图：① ImagingStudy 索引与结论 → ② MR DICOM 帧图 → ③ 切换帧（96/128/160）。Synthea Coherent 合成 MR（MITRE，CC BY 4.0），与场景一随访患者为不同合成个体，勿混读。*
 
-<!-- 演示视频：把录好的视频放到 docs/demo.mp4 后，取消下一行注释即可在 GitHub 页面播放。
 [▶ 观看演示视频](docs/demo.mp4)
--->
 
 更多真实运行截图（均为合成数据）：[医生随访要点](docs/screenshots/follow-up-points.png) · [检验明细](docs/screenshots/lab-results.png) · [诊断报告](docs/screenshots/diagnostic-reports.png) · [用药](docs/screenshots/medication.png) · [诊断上下文](docs/screenshots/diagnosis-context.png)
 
@@ -124,7 +122,7 @@ fhir-followup-demo/
     ├── demo-preview-real.png       # 场景一真实运行截图（编号标注）
     ├── imaging-preview-real.png    # 场景二真实运行截图（编号标注）
     └── screenshots/           # 其余真实运行截图（随访要点/检验/报告/用药/诊断上下文）
-    # demo.mp4                 # 演示视频放这里（预留）
+    ├── demo.mp4                 # 演示视频
 ```
 
 ## 数据说明
