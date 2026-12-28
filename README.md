@@ -93,7 +93,11 @@ Demo 影像区的帧图已内嵌页面，不导入也能看。若要把 9 名 Co
 
 注意：Coherent 数据集的 DICOM 像素文件只有头颅 MR；超声（US）等模态只有 FHIR/CSV 记录、没有像素文件。Demo 以 MR 实证 FHIR → DICOM 链路，超声场景仅 modality 不同。
 
-### 6. 常见问题
+### 6.（可选）HUPA-UCM T1D（CGM + 胰岛素 + 饮食碳水）导入与提取
+
+除 Synthea 合成病历外，仓库在 `scripts/` 新增了公开数据集 **HUPA-UCM**（CC BY 4.0，DOI: `10.17632/3hbcscwz44.1`）的 FHIR R4 导入与提取脚本（支持原生 15 分钟 Libre CGM、Bolus/Basal 胰岛素分段、饮食碳水与往返对账），详见 [HUPA-UCM 接入与提取指南](docs/hupa-ucm-guide.md)。
+
+### 7. 常见问题
 
 - **患者列表为空**：多半是容器被重建、数据没了。先查 `Patient?_summary=count`，`total` 为 0 就重跑步骤 2。
 - **页面显示连接失败**：确认 Docker Desktop 已启动、`docker start hapi-fhir` 已执行、metadata 地址能打开；用本机浏览器打开 `demo/index.html`，不要用在线预览。
@@ -111,11 +115,15 @@ fhir-followup-demo/
 ├── scripts/
 │   ├── import_synthea.py      # 导入 Synthea 合成病历（改 DATA_DIR 后运行）
 │   ├── fhir_client.py         # Python 客户端：Patient + Observation 联动查询
-│   └── import_coherent.py     # 导入 Coherent 影像索引（需数据包）
+│   ├── import_coherent.py     # 导入 Coherent 影像索引（需数据包）
+│   ├── download_hupa_sample.py # 下载 HUPA-UCM 公开样本 CSV
+│   ├── import_hupa.py         # 导入 HUPA-UCM（CGM/胰岛素/碳水）到 FHIR R4
+│   └── extract_hupa.py        # 从 FHIR R4 提取 HUPA-UCM 数据并往返对账
 ├── coherent/
 │   ├── README.md              # Coherent 子集说明与模态查证
 │   └── import_coherent.py     # 同上脚本副本
 └── docs/
+    ├── hupa-ucm-guide.md      # HUPA-UCM 映射规范、复现与对账说明
     ├── report.md              # 实验报告
     ├── competitor-analysis.md # 竞品对标与不足
     ├── flowchart.png          # 实验全流程图
