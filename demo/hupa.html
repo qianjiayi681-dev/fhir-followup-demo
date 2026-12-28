@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HUPA-UCM T1D 多模态可视化工作台 · FHIR R4</title>
+<style>
+:root{
+  --bg:#FAFAFA; --card:#fff; --ink:#182A27; --muted:#7d8b87; --faint:#AFAFAF;
+  --teal:#358B78; --teal-dark:#2a7262; --mint:#e3f2ec; --mint2:#eef7f3;
+  --blue:#B2D0F3; --blue-soft:#e8f1fc; --line:#edf1ef;
+  --red:#c0392b; --red-bg:#fdecea; --amber:#b26a00; --amber-bg:#fdf3e0;
+  --purple:#6b5b95; --purple-bg:#f2eff8;
+  --shadow:0 2px 14px rgba(24,42,39,.05);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+/* 顶部导航 */
+header{position:sticky;top:0;z-index:20;background:rgba(250,250,250,.94);backdrop-filter:blur(8px);
+  display:flex;align-items:center;gap:16px;padding:14px 28px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;white-space:nowrap}
+.logo .mark{width:34px;height:34px;border-radius:11px;background:var(--teal);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:17px}
+nav{display:flex;gap:6px;margin:0 auto;flex-wrap:wrap}
+nav button{padding:7px 14px;border-radius:999px;font-size:13.5px;color:var(--muted);background:none;border:0;cursor:pointer;font-family:inherit}
+nav button:hover{background:var(--mint2);color:var(--teal-dark)}
+nav button.on{background:var(--mint);color:var(--teal-dark);font-weight:600}
+section.card,div.card{scroll-margin-top:84px}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--teal)}100%{box-shadow:var(--shadow)}}
+.flash{animation:flash 1.6s ease-out}
+#conn{font-size:12.5px;padding:7px 14px;border-radius:999px;background:var(--mint2);color:var(--muted);white-space:nowrap}
+#conn.ok{background:var(--mint);color:var(--teal-dark)}
+#conn.bad{background:var(--red-bg);color:var(--red)}
+/* 问候区 */
+.hero{max-width:1360px;margin:0 auto;padding:24px 28px 4px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.hero h1{margin:0;font-size:26px;letter-spacing:.2px}
+.hero p{margin:6px 0 0;color:var(--muted);font-size:13.5px}
+.hero .actions{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.btn{border-radius:999px;padding:9px 18px;font-size:13.5px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);font-family:inherit}
+.btn:hover{background:var(--mint2)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.btn.primary:hover{background:var(--teal-dark)}
+/* 主布局 */
+main{display:grid;grid-template-columns:320px 1fr;gap:20px;padding:18px 28px 36px;max-width:1360px;margin:0 auto;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.card h2{font-size:15.5px;margin:0 0 14px;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px}
+.card h2 .res{color:var(--faint);font-weight:400;font-size:12.5px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.65;margin:0}
+.empty{color:var(--muted);padding:26px 10px;text-align:center;font-size:14px}
+/* 受试者列表 */
+.search-row{display:flex;gap:8px;margin-bottom:14px}
+input[type=search]{flex:1;padding:9px 15px;border:1px solid var(--line);border-radius:999px;font-size:14px;background:var(--bg);outline:none;min-width:0;font-family:inherit}
+input[type=search]:focus{border-color:var(--teal);background:#fff}
+.plist{list-style:none;margin:0;padding:0;max-height:64vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.plist li{display:flex;gap:12px;align-items:center;padding:11px 13px;border:1px solid transparent;border-radius:16px;cursor:pointer;background:var(--bg)}
+.plist li:hover{background:var(--mint2)}
+.plist li.sel{background:var(--mint);border-color:#cfe8dd}
+.avatar{flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:var(--blue-soft);color:var(--teal-dark);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13.5px}
+.plist li.sel .avatar{background:var(--teal);color:#fff}
+.pname{font-weight:600;font-size:14px;word-break:break-all;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pmeta{font-size:12px;color:var(--muted);margin-top:3px}
+/* 指标卡 */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.kpi .top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.kpi .ico{width:36px;height:36px;border-radius:12px;background:var(--mint);color:var(--teal-dark);
+  display:flex;align-items:center;justify-content:center;font-size:17px}
+.kpi:nth-child(2) .ico,.kpi:nth-child(4) .ico{background:var(--blue-soft)}
+.kpi .l{font-size:13px;color:var(--muted)}
+.kpi .v{font-size:24px;font-weight:700;line-height:1.15;word-break:break-word}
+.kpi .v small{font-size:13px;color:var(--muted);font-weight:400}
+.kpi .sub{font-size:12.5px;color:var(--muted);margin-top:5px}
+.kpi canvas{width:100%;height:34px;margin-top:8px;display:block}
+/* 图表 + 详情 */
+.grid2{display:grid;grid-template-columns:1.38fr .62fr;gap:20px}
+.chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.chart-head h2{margin:0}
+.win-pills{display:flex;gap:6px;flex-wrap:wrap}
+.win-pills button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;color:var(--muted);font-family:inherit}
+.win-pills button.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.chart-box{position:relative}
+#chart{width:100%;height:300px;display:block;border-radius:12px;background:#fcfdfd}
+.chart-tip{position:absolute;pointer-events:none;background:rgba(24,42,39,.92);color:#fff;font-size:12px;line-height:1.55;
+  padding:8px 11px;border-radius:10px;max-width:270px;display:none;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);margin-top:10px;flex-wrap:wrap;align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.legend i.sq{border-radius:3px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:var(--mint2);border-radius:14px;padding:11px 14px}
+.stat .sl{font-size:12px;color:var(--muted)}
+.stat .sv{font-size:18px;font-weight:700;margin-top:2px}
+.stat .sv small{font-size:12px;color:var(--muted);font-weight:400}
+/* 标签徽章 */
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;background:var(--mint2);color:var(--teal-dark);white-space:nowrap}
+.tag.hi{background:var(--red-bg);color:var(--red);font-weight:600}
+.tag.lo{background:var(--amber-bg);color:var(--amber);font-weight:600}
+.tag.csii{background:var(--mint);color:var(--teal-dark);font-weight:600}
+.tag.mdi{background:var(--blue-soft);color:#1f4e79;font-weight:600}
+.tag.carb{background:var(--purple-bg);color:var(--purple);font-weight:600}
+/* 全员筛查 */
+.attn-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.attn-list li{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--bg);cursor:pointer;border:1px solid transparent;flex-wrap:wrap}
+.attn-list li:hover{background:var(--mint2);border-color:#cfe8dd}
+.attn-list .who{font-weight:600}
+/* 四宫格 */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.chart-panel{background:#fcfdfd;border:1px solid var(--line);border-radius:16px;padding:16px}
+.chart-panel h3{font-size:14px;margin:0 0 12px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.chart-panel h3 span{color:var(--faint);font-weight:400;font-size:12px}
+.donut-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.donut-wrap svg{flex:0 0 auto}
+.chart-legend{list-style:none;margin:0;padding:0;font-size:13px;display:flex;flex-direction:column;gap:7px;min-width:155px;flex:1}
+.chart-legend li{display:flex;align-items:center;gap:8px}
+.chart-legend i{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+.chart-legend b{margin-left:auto;font-weight:600}
+.chart-legend .pct{color:var(--muted);font-size:12px;min-width:44px;text-align:right}
+.bar-row{display:grid;grid-template-columns:86px 1fr 84px;align-items:center;gap:10px;font-size:13px;margin-bottom:9px}
+.bar-track{height:12px;border-radius:999px;background:var(--mint2);overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;min-width:3px}
+.bar-row .bv{text-align:right;color:var(--muted);font-size:12.5px;white-space:nowrap}
+.doc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.doc-list li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:7px;flex-wrap:wrap}
+.doc-list li:last-child{border-bottom:0;padding-bottom:0}
+.flags{margin-top:18px;background:var(--mint2);border:1px solid #d7ece2;border-radius:16px;padding:14px 16px}
+.flags h3{font-size:13.5px;margin:0 0 10px}
+.flags h3 span{color:var(--faint);font-weight:400;font-size:12px;margin-left:5px}
+.flag-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:13.5px}
+.flag-list li{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.flag-list .do{flex-basis:100%;color:var(--muted);font-size:12.5px;line-height:1.6}
+.chart-empty{color:var(--muted);font-size:13.5px;padding:22px 6px;text-align:center}
+/* Tabs（依据 Modern Web Guidance 可访问标签与响应式表格规范） */
+.tablist{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tablist [role="tab"]{position:relative;border:0;background:none;padding:9px 16px 11px;font-size:13.5px;color:var(--muted);
+  cursor:pointer;font-family:inherit;white-space:nowrap;flex:none}
+.tablist [role="tab"]:hover{color:var(--teal-dark)}
+.tablist [role="tab"][aria-selected="true"]{color:var(--teal-dark)}
+.tablist [role="tab"][aria-selected="true"]::after{content:"";position:absolute;inset:auto 8px 0;border-block-end:3px solid var(--teal)}
+/* 响应式表格 */
+.table-wrapper{overflow:auto;max-inline-size:100%;max-block-size:min(460px,68vh);container-type:inline-size;border:1px solid var(--line);border-radius:14px}
+.table-wrapper:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{position:sticky;inset-block-start:0;z-index:1;background:#f5f9f7;color:var(--muted);font-weight:600}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fafdfc}
+.pager{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.pager button{border:1px solid var(--line);background:#fff;color:var(--teal-dark);border-radius:999px;padding:5px 13px;cursor:pointer;font-family:inherit}
+.pager button:hover:not(:disabled){background:var(--mint)}
+.pager button:disabled{opacity:.45;cursor:not-allowed}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#exportText{width:100%;min-height:170px;border:1px solid var(--line);border-radius:14px;padding:13px 15px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.65;background:#fbfcfb;color:var(--ink);resize:vertical}
+.loading{color:var(--teal-dark)}
+.stack{display:flex;flex-direction:column;gap:20px;margin-top:20px}
+@container (width < 560px){
+  .resp-table, .resp-table thead, .resp-table tbody, .resp-table tr, .resp-table td{display:block}
+  .resp-table thead{display:none}
+  .resp-table tr{margin-bottom:10px;border-bottom:2px solid var(--line);padding:6px 0}
+  .resp-table td{border-bottom:0;padding:4px 10px}
+  .resp-table td::before{content:attr(data-label) "：";color:var(--muted);font-weight:600}
+}
+@media(max-width:1100px){.charts-grid{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+@media(max-width:980px){main{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}nav{display:none}}
+@media(max-width:600px){.kpis{grid-template-columns:1fr}.stats{grid-template-columns:1fr}header,.hero,main{padding-inline:16px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span class="mark" aria-hidden="true">✚</span>HUPA-UCM T1D 工作台</div>
+  <nav aria-label="页面区块">
+    <button type="button" class="on" data-view="home" onclick="navTo('home')">受试者概览</button>
+    <button type="button" data-view="charts" onclick="navTo('charts')">CGM 与胰岛素分析</button>
+    <button type="button" data-view="details" onclick="navTo('details')">多模态明细</button>
+    <button type="button" data-view="export" onclick="navTo('export')">导出摘要</button>
+  </nav>
+  <span class="tag csii">FHIR R4 · HUPA-UCM</span>
+  <div id="conn">正在连接服务器…</div>
+</header>
+
+<div class="hero">
+  <div>
+    <h1 id="greet">HUPA-UCM 1 型糖尿病多模态看板</h1>
+    <p>数据源：本地 HAPI FHIR R4（<code>Patient?identifier=urn:hupa-ucm:fhir|</code>）· CGM 99504-3 · Bolus A10AB · Basal A10A · 碳水 9059-7 · 马德里时区</p>
+  </div>
+  <div class="actions">
+    <button type="button" class="btn" onclick="loadPatients()">刷新数据</button>
+    <button type="button" class="btn primary" onclick="$('q').focus()">查找受试者</button>
+  </div>
+</div>
+
+<main>
+  <section class="card" aria-label="受试者筛选列表">
+    <h2>受试者列表<span class="res">Patient (urn:hupa-ucm:fhir)</span></h2>
+    <search>
+      <form class="search-row" onsubmit="event.preventDefault();renderPatients()">
+        <input id="q" type="search" placeholder="按编号筛选，如 HUPA0001P" aria-label="按受试者编号筛选" oninput="renderPatients()">
+        <button class="btn primary" type="submit">筛选</button>
+      </form>
+    </search>
+    <ul class="plist" id="plist"></ul>
+    <p class="note" style="margin-top:14px">严格按命名空间 <code>urn:hupa-ucm:fhir</code> 拉取 HUPA-UCM 队列，即使同一个 HAPI 容器也导入了 Synthea 合成患者，此处也不会混入。</p>
+  </section>
+
+  <section aria-label="受试者多模态数据区">
+    <div class="card" id="secAttn" style="margin-bottom:20px">
+      <h2>全员血糖达标筛查<span class="res" id="attnTitle">连接服务器后计算…</span></h2>
+      <div id="attnBody" class="empty">连接服务器后自动拉取每位受试者的 CGM 与给药模式…</div>
+      <p class="note" style="margin-top:10px">口径：ATTD 国际 CGM 共识（目标范围 TIR 70–180 mg/dL、低血糖 TBR &lt;70 mg/dL、高血糖 TAR &gt;180 mg/dL）。点击任意受试者行即可切换详情。</p>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="top"><span class="ico" aria-hidden="true">👤</span><span class="l">当前受试者</span></div>
+        <div class="v" id="kName">未选择</div><div class="sub" id="kNameSub">从左侧选择受试者</div></div>
+      <div class="kpi"><div class="top"><span class="ico" aria-hidden="true">🩸</span><span class="l">CGM 读数</span></div>
+        <div class="v"><span id="kObs">--</span> <small>条</small></div><canvas id="spark" width="260" height="34"></canvas></div>
+      <div class="kpi"><div class="top"><span class="ico" aria-hidden="true">🎯</span><span class="l">目标范围时间 TIR</span></div>
+        <div class="v" id="kTir">--</div><div class="sub" id="kTirSub">70–180 mg/dL 占比</div></div>
+      <div class="kpi"><div class="top"><span class="ico" aria-hidden="true">💉</span><span class="l">胰岛素与碳水</span></div>
+        <div class="v" id="kDose">--</div><div class="sub" id="kDoseSub">Bolus / Basal / 饮食碳水</div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="chart-head">
+          <h2>多模态时序图<span class="res">CGM + Basal + Bolus + 碳水（Europe/Madrid）</span></h2>
+          <div class="win-pills" id="winPills" role="group" aria-label="时间窗口选择">
+            <button type="button" class="on" data-win="all" onclick="setWindow('all')">全量窗口</button>
+            <button type="button" data-win="first7" onclick="setWindow('first7')">前 7 天</button>
+            <button type="button" data-win="last7" onclick="setWindow('last7')">后 7 天</button>
+            <button type="button" data-win="last48" onclick="setWindow('last48')">最后 48h</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart" width="820" height="300"></canvas>
+          <div class="chart-tip" id="chartTip"></div>
+        </div>
+        <div class="legend">
+          <span><i style="background:#358B78"></i>CGM 血糖（mg/dL）</span>
+          <span><i class="sq" style="background:rgba(53,139,120,.14);border:1px solid #8ecbb9"></i>70–180 目标带</span>
+          <span><i class="sq" style="background:rgba(178,208,243,.65);border:1px solid #7aa7dc"></i>Basal 基础率 (U/h)</span>
+          <span><i style="background:#d97706"></i>Bolus 推注 (U)</span>
+          <span><i style="background:#6b5b95"></i>饮食碳水 (g)</span>
+        </div>
+        <div class="stats" id="trendStats"></div>
+      </div>
+
+      <div class="card">
+        <h2>受试者档案与口径<span class="res">Patient / MedicationStatement</span></h2>
+        <div id="detail" class="empty">从左侧选择受试者</div>
+      </div>
+    </div>
+
+    <div class="card" id="secCharts" style="margin-top:20px">
+      <h2>CGM、胰岛素与碳水综合分析<span class="res" id="chartsTitle">选择受试者后显示</span></h2>
+      <div class="charts-grid">
+        <div class="chart-panel">
+          <h3>① CGM 核心控制指标<span>ATTD 共识口径</span></h3>
+          <div id="panelSummary" class="chart-empty">选择受试者后显示</div>
+        </div>
+        <div class="chart-panel">
+          <h3>② 血糖五区间分布<span>&lt;54 / 54–69 / 70–180 / 181–250 / &gt;250</span></h3>
+          <div id="chartGlucose" class="chart-empty">选择受试者后显示</div>
+        </div>
+        <div class="chart-panel">
+          <h3>③ 胰岛素给药结构<span>Bolus (A10AB) vs Basal (A10A)</span></h3>
+          <div id="panelInsulin" class="chart-empty">选择受试者后显示</div>
+        </div>
+        <div class="chart-panel">
+          <h3>④ 饮食碳水节律<span>LOINC 9059-7 · 按马德里时段分布</span></h3>
+          <div id="panelCarbs" class="chart-empty">选择受试者后显示</div>
+        </div>
+      </div>
+      <div class="flags">
+        <h3>⑤ 数据解读与口径提醒<span>真实科研公开数据集展示 · 非临床诊断指令</span></h3>
+        <div id="panelFlags" class="chart-empty">选择受试者后显示</div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card" id="secDetails">
+        <h2>FHIR R4 多模态明细<span class="res" id="detailTitle">按时间倒序分页</span></h2>
+        <div class="tablist" id="detailTabs" role="tablist" aria-label="多模态资源分类">
+          <button type="button" role="tab" id="tab-cgm" aria-selected="true" onclick="selectTab('cgm')">CGM 血糖</button>
+          <button type="button" role="tab" id="tab-bolus" aria-selected="false" onclick="selectTab('bolus')">Bolus 推注</button>
+          <button type="button" role="tab" id="tab-basal" aria-selected="false" onclick="selectTab('basal')">Basal 基础率段</button>
+          <button type="button" role="tab" id="tab-carbs" aria-selected="false" onclick="selectTab('carbs')">饮食碳水</button>
+        </div>
+
+        <div id="panel-cgm" role="tabpanel" aria-labelledby="tab-cgm" tabindex="0">
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="CGM 血糖明细">
+            <table class="resp-table"><thead><tr><th>时间（Madrid）</th><th>数值</th><th>TIR 区间判定</th><th>采样来源 / Libre Row ID</th></tr></thead><tbody id="tbody-cgm"></tbody></table>
+          </div>
+          <div class="pager" id="pager-cgm"></div>
+        </div>
+
+        <div id="panel-bolus" role="tabpanel" aria-labelledby="tab-bolus" hidden>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Bolus 推注明细">
+            <table class="resp-table"><thead><tr><th>时间（Madrid）</th><th>单次推注剂量</th><th>编码</th><th>备注</th></tr></thead><tbody id="tbody-bolus"></tbody></table>
+          </div>
+          <div class="pager" id="pager-bolus"></div>
+        </div>
+
+        <div id="panel-basal" role="tabpanel" aria-labelledby="tab-basal" hidden>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Basal 基础率段明细">
+            <table class="resp-table"><thead><tr><th>起始–结束时间（Madrid）</th><th>时长</th><th>速率</th><th>段内总剂量</th><th>模式说明</th></tr></thead><tbody id="tbody-basal"></tbody></table>
+          </div>
+          <div class="pager" id="pager-basal"></div>
+        </div>
+
+        <div id="panel-carbs" role="tabpanel" aria-labelledby="tab-carbs" hidden>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="饮食碳水明细">
+            <table class="resp-table"><thead><tr><th>时间（Madrid）</th><th>碳水克数</th><th>原始份数 (exchanges)</th><th>编码</th></tr></thead><tbody id="tbody-carbs"></tbody></table>
+          </div>
+          <div class="pager" id="pager-carbs"></div>
+        </div>
+      </div>
+
+      <div class="card" id="secExport">
+        <h2>导出受试者多模态摘要<span class="res">Markdown</span></h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+          <button type="button" id="copyBtn" class="btn primary" disabled onclick="exportSummary('copy')">复制摘要</button>
+          <button type="button" id="dlBtn" class="btn" disabled onclick="exportSummary('download')">下载 .md</button>
+          <span class="note" id="exportMsg" style="align-self:center"></span>
+        </div>
+        <textarea id="exportText" readonly placeholder="选择受试者后点击「复制摘要」或「下载 .md」，即可生成完整多模态统计与口径说明。"></textarea>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const BASE = localStorage.getItem('fhirBase') || 'http://localhost:8080/fhir';
+const ID_SYSTEM = 'urn:hupa-ucm:fhir';
+const LOINC_CGM = '99504-3';
+const LOINC_CARBS = '9059-7';
+const PAGE_SIZE = 15;
+const $=id=>document.getElementById(id);
+
+let allPatients = [];
+let filteredPatients = [];
+let currentPatient = null;
+let patientSeq = 0;
+let refreshEpoch = 0;
+let currentWin = 'all';
+let activeTab = 'cgm';
+const tabPages = {cgm:1, bolus:1, basal:1, carbs:1};
+const patientDataCache = new Map();
+const patientInflightMap = new Map();
+const patientErrorMap = new Map();
+let curModel = null;
+
+const MODE_META = {
+  csii:    {tagCls:'csii', short:'CSII 泵',  full:'CSII 胰岛素泵（连续分段）',                        shortFull:'CSII 胰岛素泵'},
+  mdi:     {tagCls:'mdi',  short:'MDI 注射', full:'MDI 多点注射（由合并表 5 分钟均摊导出 Basal）',     shortFull:'MDI 多点注射'},
+  unknown: {tagCls:'lo',   short:'模式未知', full:'未声明给药模式（缺少 MedicationStatement/basal 标记）', shortFull:'给药模式未明确'},
+};
+function modeMeta(mode){ return MODE_META[mode] || MODE_META.unknown; }
+
+const MADRID_FMT = new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'Europe/Madrid',
+  year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', hour12: false,
+});
+const MADRID_HOUR_FMT = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Europe/Madrid', hour: '2-digit', hour12: false,
+});
+
+function esc(v){
+  return String(v ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+function fmtMadrid(iso){
+  if(!iso) return '未填写';
+  const d = new Date(iso);
+  if(Number.isNaN(d.getTime())) return String(iso);
+  return MADRID_FMT.format(d);
+}
+function madridHour(ms){
+  const h = Number(MADRID_HOUR_FMT.format(new Date(ms)));
+  return Number.isFinite(h) ? (h % 24) : 0;
+}
+function patientCodeOf(p){
+  for(const i of (p.identifier || [])){
+    if(i.system === ID_SYSTEM && (i.value || '').startsWith('patient-')) return i.value.slice('patient-'.length);
+  }
+  return ((p.name || [{}])[0].family) || p.id;
+}
+function hupaIdent(res){
+  for(const i of (res.identifier || [])){
+    if(i.system === ID_SYSTEM) return i.value || '';
+  }
+  return '';
+}
+function noteText(res){
+  return (res.note || []).map(n => n.text || '').filter(Boolean).join(' | ');
+}
+function hasCoding(cc, system, code){
+  return ((cc && cc.coding) || []).some(c => c.system === system && c.code === code);
+}
+function belongsTo(res, pid){
+  const ref = (res.subject && res.subject.reference) || '';
+  return ref === 'Patient/' + pid || ref.endsWith('/Patient/' + pid);
+}
+function isCurrent(seq, pid){
+  return seq === patientSeq && currentPatient && currentPatient.id === pid;
+}
+
+async function searchAllHupa(resourceType, params){
+  const qs = new URLSearchParams({...params, _count: 5000}).toString();
+  let url = BASE + '/' + resourceType + '?' + qs;
+  let first = true;
+  const out = [];
+  while(url){
+    const headers = {Accept: 'application/fhir+json'};
+    if(first) headers['Cache-Control'] = 'no-cache';
+    const signal = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(15000) : undefined;
+    const r = await fetch(url, {headers, signal});
+    if(!r.ok) throw new Error(resourceType + ' HTTP ' + r.status);
+    const b = await r.json();
+    for(const e of (b.entry || [])){
+      if(e.resource) out.push(e.resource);
+    }
+    const nextLink = (b.link || []).find(l => l.relation === 'next');
+    url = nextLink ? nextLink.url : null;
+    first = false;
+  }
+  return out;
+}
+
+function spanStats(msList){
+  if(!msList.length) return {minMs: 0, maxMs: 0, days: 0};
+  const minMs = Math.min(...msList);
+  const maxMs = Math.max(...msList);
+  return {minMs, maxMs, days: Math.max(1, (maxMs - minMs) / 86400000)};
+}
+
+function normQty(q, kind){
+  if(!q || q.value === undefined || q.value === null || q.value === '') return {ok:false, val:null, badUnit:false, hasUnit:false};
+  const val = Number(q.value);
+  if(!Number.isFinite(val)) return {ok:false, val:null, badUnit:false, hasUnit:false};
+  const u = String(q.code || q.unit || '').trim();
+  const hasUnit = u.length > 0;
+  if(kind === 'glucose'){
+    if(!hasUnit || /^mg\/d[lL]$/i.test(u)) return {ok:true, val, badUnit:false, hasUnit};
+    if(/^mmol\/[lL]$/i.test(u)) return {ok:true, val:val * 18.0182, badUnit:false, hasUnit};
+    return {ok:false, val:null, badUnit:true, hasUnit};
+  }
+  if(kind === 'carb'){
+    if(!hasUnit || /^g$/i.test(u)) return {ok:true, val, badUnit:false, hasUnit};
+    return {ok:false, val:null, badUnit:true, hasUnit};
+  }
+  if(kind === 'dose'){
+    if(!hasUnit || /^(\[?i?u\]?|u)$/i.test(u)) return {ok:true, val, badUnit:false, hasUnit};
+    return {ok:false, val:null, badUnit:true, hasUnit};
+  }
+  if(kind === 'rate'){
+    if(!hasUnit || /^(\[?i?u\]?|u)\/h$/i.test(u)) return {ok:true, val, badUnit:false, hasUnit};
+    if(/^(\[?i?u\]?|u)\/min$/i.test(u)) return {ok:true, val:val * 60, badUnit:false, hasUnit};
+    return {ok:false, val:null, badUnit:true, hasUnit};
+  }
+  return {ok:false, val:null, badUnit:true, hasUnit};
+}
+
+function parsePatientResources(p, obsList, maList, msList){
+  const pid = p.id;
+  const code = patientCodeOf(p);
+  const cgm = [], carbs = [], bolus = [], basal = [];
+  let unitSkippedCount = 0;
+
+  for(const o of obsList){
+    if(!belongsTo(o, pid) || o.status !== 'final') continue;
+    const idVal = hupaIdent(o);
+    const ms = Date.parse(o.effectiveDateTime || '');
+    if(!Number.isFinite(ms)) continue;
+    if(idVal.startsWith('cgm-') && hasCoding(o.code, 'http://loinc.org', LOINC_CGM)){
+      const q = normQty(o.valueQuantity, 'glucose');
+      if(q.badUnit){ unitSkippedCount++; continue; }
+      if(!q.ok) continue;
+      const note = noteText(o);
+      const srcMatch = note.match(/source=([^\s;|]+)/);
+      cgm.push({ms, iso: o.effectiveDateTime, value: q.val, note, src: srcMatch ? srcMatch[1] : '', idVal});
+    }else if(idVal.startsWith('carb-') && hasCoding(o.code, 'http://loinc.org', LOINC_CARBS)){
+      const q = normQty(o.valueQuantity, 'carb');
+      if(q.badUnit){ unitSkippedCount++; continue; }
+      if(!q.ok) continue;
+      const note = noteText(o);
+      const exMatch = note.match(/raw_exchanges=([\d.]+)/);
+      carbs.push({ms, iso: o.effectiveDateTime, grams: q.val, exchanges: exMatch ? Number(exMatch[1]) : q.val / 10, note, idVal});
+    }
+  }
+
+  for(const ma of maList){
+    if(!belongsTo(ma, pid) || ma.status !== 'completed') continue;
+    const idVal = hupaIdent(ma);
+    const dosage = ma.dosage || {};
+    if(idVal.startsWith('bolus-') && hasCoding(ma.medicationCodeableConcept, 'http://www.whocc.no/atc', 'A10AB')){
+      const dq = normQty(dosage.dose, 'dose');
+      if(dq.badUnit){ unitSkippedCount++; continue; }
+      const ms = Date.parse(ma.effectiveDateTime || '');
+      if(dq.ok && Number.isFinite(ms)){
+        bolus.push({ms, iso: ma.effectiveDateTime, dose: dq.val, note: noteText(ma), idVal});
+      }
+    }else if(idVal.startsWith('basal-') && ma.effectivePeriod && hasCoding(ma.medicationCodeableConcept, 'http://www.whocc.no/atc', 'A10A')){
+      const sMs = Date.parse(ma.effectivePeriod.start || '');
+      const eMs = Date.parse(ma.effectivePeriod.end || '');
+      if(!Number.isFinite(sMs) || !Number.isFinite(eMs)) continue;
+      const rq = normQty(dosage.rateQuantity, 'rate');
+      const dq = normQty(dosage.dose, 'dose');
+      if(rq.badUnit || dq.badUnit){ unitSkippedCount++; if(!dq.ok && !rq.ok) continue; }
+      const hasDose = dq.ok;
+      const hasRate = rq.ok;
+      if(!hasDose && !hasRate) continue;
+      const canDeriveDose = !hasDose && hasRate && rq.hasUnit && eMs > sMs;
+      const segTotal = hasDose ? dq.val : (canDeriveDose ? rq.val * (eMs - sMs) / 3600000 : null);
+      const canDeriveRate = !hasRate && hasDose && eMs > sMs;
+      const segRate = hasRate ? rq.val : (canDeriveRate ? dq.val / ((eMs - sMs) / 3600000) : null);
+      basal.push({
+        sMs, eMs,
+        startIso: ma.effectivePeriod.start,
+        endIso: ma.effectivePeriod.end,
+        rate: segRate, rateDerived: canDeriveRate,
+        total: segTotal,
+        derived: !hasDose && canDeriveDose,
+        missingDose: segTotal === null,
+        durMin: Math.round((eMs - sMs) / 60000),
+        note: noteText(ma),
+        idVal,
+      });
+    }
+  }
+
+  cgm.sort((a,b) => a.ms - b.ms);
+  carbs.sort((a,b) => a.ms - b.ms);
+  bolus.sort((a,b) => a.ms - b.ms);
+  basal.sort((a,b) => a.sMs - b.sMs);
+
+  const stmt = msList.find(m => belongsTo(m, pid) && hupaIdent(m).startsWith('medstmt-')) || null;
+  const stmtNote = stmt ? noteText(stmt) : '';
+  const mode = stmtNote.includes('mode=csii') ? 'csii'
+    : stmtNote.includes('mode=mdi') ? 'mdi'
+    : (basal.some(b => b.note.includes('mode=csii')) ? 'csii'
+      : (basal.some(b => b.note.includes('mode=mdi')) ? 'mdi' : 'unknown'));
+
+  const n15 = cgm.filter(x => x.src === 'free-historic-15m').length;
+  const n5 = cgm.filter(x => x.src === 'combined-5m-fallback').length;
+  const scanCgmCount = cgm.filter(x => x.src === 'free-scan').length;
+  const mixedCadenceExcluded5m = (n15 > 0 && n5 > 0) ? n5 : 0;
+  const regularCgm = mixedCadenceExcluded5m
+    ? cgm.filter(x => x.src === 'free-historic-15m')
+    : cgm.filter(x => x.src !== 'free-scan');
+  const statsCgm = regularCgm.length ? regularCgm : cgm;
+  const scanOnly = !regularCgm.length && scanCgmCount > 0;
+  const statsN = statsCgm.length;
+
+  const nOther = cgm.length - n15 - n5 - scanCgmCount;
+  const srcParts = [];
+  if(n15) srcParts.push('FreeStyle Libre 原生 15m (' + n15 + ' 条)');
+  if(n5) srcParts.push('合并插值表 5m fallback (' + n5 + ' 条)');
+  if(scanCgmCount) srcParts.push('手动扫描 free-scan (' + scanCgmCount + ' 条)');
+  if(nOther) srcParts.push('其他来源 (' + nOther + ' 条)');
+  const cgmSourceLabel = srcParts.length ? srcParts.join(' + ') : '暂无 CGM 读数';
+
+  const vals = statsCgm.map(x => x.value);
+  const mean = statsN ? vals.reduce((a,b)=>a+b,0) / statsN : 0;
+  const variance = statsN > 1 ? vals.reduce((a,v)=>a + (v-mean)**2, 0) / statsN : 0;
+  const sd = Math.sqrt(variance);
+  const cv = (statsN && mean > 0) ? (sd / mean * 100) : 0;
+  const gmi = statsN ? (3.31 + 0.02392 * mean) : 0;
+
+  let veryLo = 0, lo = 0, inRange = 0, hi = 0, veryHi = 0;
+  for(const v of vals){
+    if(v < 54) veryLo++;
+    else if(v < 70) lo++;
+    else if(v <= 180) inRange++;
+    else if(v <= 250) hi++;
+    else veryHi++;
+  }
+  const tbrAll = statsN ? (veryLo + lo) / statsN * 100 : 0;
+  const tir = statsN ? inRange / statsN * 100 : 0;
+  const tarAll = statsN ? (hi + veryHi) / statsN * 100 : 0;
+
+  const bolusTotal = bolus.reduce((a,x)=>a+x.dose, 0);
+  const basalTotal = basal.reduce((a,x)=>a+(x.total != null ? x.total : 0), 0);
+  const basalDerivedCount = basal.filter(x => x.derived).length;
+  const basalMissingDoseCount = basal.filter(x => x.missingDose).length;
+  const carbsTotal = carbs.reduce((a,x)=>a+x.grams, 0);
+  const exchangesTotal = carbs.reduce((a,x)=>a+x.exchanges, 0);
+
+  const allMs = [
+    ...cgm.map(x => x.ms),
+    ...bolus.map(x => x.ms),
+    ...basal.flatMap(b => [b.sMs, b.eMs]),
+    ...carbs.map(x => x.ms),
+  ];
+  const allSpan = spanStats(allMs);
+  const cgmSpan = spanStats(statsCgm.map(x => x.ms));
+  const insulinSpan = spanStats([...bolus.map(x => x.ms), ...basal.flatMap(b => [b.sMs, b.eMs])]);
+  const carbSpan = spanStats(carbs.map(x => x.ms));
+
+  return {
+    patient: p, code, mode, stmt,
+    cgm, regularCgm, bolus, basal, carbs,
+    metrics: {
+      n: cgm.length, statsN, scanCgmCount, scanOnly, mixedCadenceExcluded5m, unitSkippedCount, cgmSourceLabel,
+      mean, sd, cv, gmi,
+      min: statsN ? Math.min(...vals) : 0,
+      max: statsN ? Math.max(...vals) : 0,
+      veryLo, lo, inRange, hi, veryHi,
+      tbrAll, tir, tarAll,
+      bolusTotal, basalTotal, basalDerivedCount, basalMissingDoseCount,
+      insulinTotal: bolusTotal + basalTotal,
+      carbsTotal, exchangesTotal,
+      minMs: allSpan.minMs, maxMs: allSpan.maxMs, spanDays: allSpan.days || 1,
+      cgmSpanDays: cgmSpan.days, insulinSpanDays: insulinSpan.days, carbSpanDays: carbSpan.days,
+    }
+  };
+}
+
+async function fetchPatientModel(p, epoch = refreshEpoch){
+  if(epoch === refreshEpoch && patientDataCache.has(p.id)) return patientDataCache.get(p.id);
+  const key = epoch + ':' + p.id;
+  if(patientInflightMap.has(key)) return patientInflightMap.get(key);
+  const promise = (async () => {
+    const ref = 'Patient/' + p.id;
+    const [obs, ma, ms] = await Promise.all([
+      searchAllHupa('Observation', {subject: ref}),
+      searchAllHupa('MedicationAdministration', {subject: ref}),
+      searchAllHupa('MedicationStatement', {subject: ref}),
+    ]);
+    if(epoch !== refreshEpoch) throw new Error('页面已刷新，旧请求已作废');
+    const model = parsePatientResources(p, obs, ma, ms);
+    patientDataCache.set(p.id, model);
+    patientErrorMap.delete(p.id);
+    return model;
+  })();
+  patientInflightMap.set(key, promise);
+  try{
+    return await promise;
+  }finally{
+    if(patientInflightMap.get(key) === promise) patientInflightMap.delete(key);
+  }
+}
+
+async function runWithConcurrency(items, limit, fn){
+  const results = new Array(items.length);
+  let idx = 0;
+  async function worker(){
+    while(idx < items.length){
+      const cur = idx++;
+      try{
+        results[cur] = {status:'fulfilled', value: await fn(items[cur])};
+      }catch(reason){
+        results[cur] = {status:'rejected', reason};
+      }
+    }
+  }
+  const nWorkers = Math.min(Math.max(1, limit), items.length);
+  await Promise.all(Array.from({length: nWorkers}, worker));
+  return results;
+}
+
+function navTo(view){
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+  const idMap = {home:null, charts:'secCharts', details:'secDetails', export:'secExport'};
+  const target = idMap[view];
+  if(!target){window.scrollTo({top:0,behavior:'smooth'});return;}
+  const el = $(target);
+  el.scrollIntoView({behavior:'smooth', block:'start'});
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+}
+
+function resetDashboardView(panelMsg){
+  curModel = null;
+  const spark = $('spark');
+  spark.getContext('2d').clearRect(0, 0, spark.width, spark.height);
+  const chart = $('chart');
+  chart.getContext('2d').clearRect(0, 0, chart.width, chart.height);
+  chart.onmousemove = null;
+  chart.onmouseleave = null;
+  $('chartTip').style.display = 'none';
+  $('trendStats').innerHTML = '';
+  $('chartsTitle').textContent = panelMsg;
+  $('detailTitle').textContent = '按时间倒序分页';
+  for(const pid of ['panelSummary', 'chartGlucose', 'panelInsulin', 'panelCarbs', 'panelFlags']){
+    const el = $(pid);
+    el.className = 'chart-empty';
+    el.textContent = panelMsg;
+  }
+  for(const k of ['cgm', 'bolus', 'basal', 'carbs']){
+    $('tbody-' + k).innerHTML = '';
+    $('pager-' + k).innerHTML = '';
+  }
+  $('exportText').value = '';
+  $('exportMsg').textContent = '';
+  $('copyBtn').disabled = true;
+  $('dlBtn').disabled = true;
+}
+
+async function loadPatients(){
+  const prevId = currentPatient ? currentPatient.id : null;
+  const epoch = ++refreshEpoch;
+  ++patientSeq;
+  currentPatient = null;
+  allPatients = [];
+  filteredPatients = [];
+  patientDataCache.clear();
+  patientInflightMap.clear();
+  patientErrorMap.clear();
+  resetDashboardView('正在加载受试者…');
+  $('greet').textContent = 'HUPA-UCM 1 型糖尿病多模态看板';
+  $('kName').textContent = '未选择';
+  $('kNameSub').textContent = '正在加载受试者…';
+  $('kObs').textContent = '--';
+  $('kTir').textContent = '--';
+  $('kTirSub').textContent = '70–180 mg/dL 占比';
+  $('kDose').textContent = '--';
+  $('kDoseSub').textContent = 'Bolus / Basal / 饮食碳水';
+  $('detail').className = 'empty loading';
+  $('detail').textContent = '正在加载 HUPA 受试者…';
+
+  $('conn').textContent = '正在连接 HAPI FHIR…';
+  $('conn').className = '';
+  $('plist').innerHTML = '<li class="empty loading">正在加载 HUPA 受试者…</li>';
+  $('attnBody').className = 'empty loading';
+  $('attnBody').textContent = '正在拉取受试者并计算 CGM TIR 指标…';
+  try{
+    const list = await searchAllHupa('Patient', {identifier: ID_SYSTEM + '|'});
+    if(epoch !== refreshEpoch) return;
+    allPatients = list.sort((a,b) => patientCodeOf(a).localeCompare(patientCodeOf(b)));
+    $('conn').textContent = '● 已连接 ' + BASE + '（' + allPatients.length + ' 人）';
+    $('conn').className = 'ok';
+    renderPatients();
+    const preScanSeq = patientSeq;
+    await scanAllHupa(epoch);
+    if(epoch !== refreshEpoch) return;
+    if(allPatients.length){
+      if(patientSeq === preScanSeq && !currentPatient){
+        const nextP = (prevId && allPatients.find(x => x.id === prevId)) || allPatients[0];
+        selectPatient(nextP);
+      }
+    }else{
+      $('detail').className = 'empty';
+      $('detail').textContent = '未发现 HUPA-UCM 受试者';
+      resetDashboardView('未发现 HUPA-UCM 受试者');
+    }
+  }catch(e){
+    if(epoch !== refreshEpoch) return;
+    $('conn').textContent = '连接失败：请确认 Docker hapi-fhir 运行在 8080 端口';
+    $('conn').className = 'bad';
+    $('plist').innerHTML = '<li class="empty">无法读取 ' + esc(BASE) + '<br>' + esc(e.message || e) + '</li>';
+    $('attnBody').className = 'empty';
+    $('attnBody').textContent = '连接失败，无法筛查。';
+    $('detail').className = 'empty';
+    $('detail').textContent = '连接失败，请确认 HAPI FHIR 已启动。';
+    resetDashboardView('连接失败');
+  }
+}
+
+function renderPatients(){
+  const q = ($('q').value || '').trim().toUpperCase();
+  filteredPatients = allPatients.filter(p => !q || patientCodeOf(p).toUpperCase().includes(q) || ('PATIENT/' + p.id).toUpperCase().includes(q));
+  const ul = $('plist');
+  if(!filteredPatients.length){
+    ul.innerHTML = '<li class="empty">未找到匹配的 HUPA 受试者</li>';
+    return;
+  }
+  ul.innerHTML = filteredPatients.map(p => {
+    const code = patientCodeOf(p);
+    const cached = patientDataCache.get(p.id);
+    const err = patientErrorMap.get(p.id);
+    const modeTag = cached
+      ? '<span class="tag ' + modeMeta(cached.mode).tagCls + '">' + esc(modeMeta(cached.mode).short) + '</span>'
+      : (err ? '<span class="tag hi">拉取失败</span>' : '');
+    const sub = cached
+      ? (cached.metrics.statsN
+          ? 'ID ' + esc(p.id) + ' · CGM ' + cached.metrics.statsN + ' 条 · TIR ' + cached.metrics.tir.toFixed(1) + '%'
+          : 'ID ' + esc(p.id) + ' · 暂无有效 CGM 数据')
+      : (err ? 'ID ' + esc(p.id) + ' · ' + esc(err) : 'FHIR Patient/' + esc(p.id));
+    const selCls = (currentPatient && currentPatient.id === p.id) ? 'sel' : '';
+    return '<li class="' + selCls + '" data-pid="' + esc(p.id) + '" onclick="onPickPatient(\'' + esc(p.id) + '\')">' +
+      '<span class="avatar">' + esc(code.slice(4, 8)) + '</span>' +
+      '<span><div class="pname">' + esc(code) + modeTag + '</div><div class="pmeta">' + sub + '</div></span></li>';
+  }).join('');
+}
+
+function onPickPatient(pid){
+  const p = allPatients.find(x => x.id === pid);
+  if(p) selectPatient(p);
+}
+
+async function scanAllHupa(epoch = refreshEpoch){
+  if(!allPatients.length){
+    $('attnTitle').textContent = '未发现 HUPA-UCM 受试者';
+    $('attnBody').className = 'empty';
+    $('attnBody').textContent = '本地 HAPI 尚无 urn:hupa-ucm:fhir 受试者，请先运行 python scripts/import_hupa.py。';
+    return;
+  }
+  const results = await runWithConcurrency(allPatients, 3, p => fetchPatientModel(p, epoch));
+  if(epoch !== refreshEpoch) return;
+
+  allPatients.forEach((p, i) => {
+    const res = results[i];
+    if(res.status !== 'fulfilled'){
+      patientErrorMap.set(p.id, (res.reason && res.reason.message) || String(res.reason || '加载失败'));
+    }
+  });
+  renderPatients();
+  renderScreeningSummary();
+}
+
+function renderScreeningSummary(){
+  if(!allPatients.length) return;
+  const models = allPatients.map(p => patientDataCache.get(p.id)).filter(Boolean);
+  const failed = allPatients.filter(p => !patientDataCache.has(p.id) && patientErrorMap.has(p.id));
+  if(!models.length && !failed.length) return;
+
+  const sorted = [...models].sort((a,b) => {
+    const aHas = a.metrics.statsN > 0 ? 1 : 0;
+    const bHas = b.metrics.statsN > 0 ? 1 : 0;
+    if(aHas !== bHas) return bHas - aHas;
+    return (b.metrics.tbrAll - a.metrics.tbrAll) || (a.metrics.tir - b.metrics.tir);
+  });
+  const okHtml = sorted.map(m => {
+    const mt = m.metrics;
+    const mm = modeMeta(m.mode);
+    const hasCgm = mt.statsN > 0;
+    const tbrHi = hasCgm && mt.tbrAll >= 4.0;
+    const tirLo = hasCgm && mt.tir < 70.0;
+    const metricsHtml = hasCgm
+      ? '<span class="tag ' + (tirLo ? 'lo' : '') + '">TIR ' + mt.tir.toFixed(1) + '%</span>' +
+        '<span class="tag ' + (tbrHi ? 'hi' : '') + '">TBR &lt;70: ' + mt.tbrAll.toFixed(1) + '%</span>' +
+        '<span class="tag ' + (mt.tarAll > 25 ? 'hi' : '') + '">TAR &gt;180: ' + mt.tarAll.toFixed(1) + '%</span>' +
+        '<span class="pmeta">均值 ' + mt.mean.toFixed(1) + ' mg/dL · CV ' + mt.cv.toFixed(1) + '% · '
+      : '<span class="tag lo">无有效 CGM 数据</span><span class="pmeta">';
+    return '<li onclick="onPickPatient(\'' + esc(m.patient.id) + '\')">' +
+      '<span class="who">' + esc(m.code) + '</span>' +
+      '<span class="tag ' + mm.tagCls + '">' + esc(mm.short) + '</span>' +
+      metricsHtml +
+      (mt.basalTotal > 0 ? 'Basal ' + mt.basalTotal.toFixed(1) + ' U' : 'Basal 0 U') +
+      ' · Bolus ' + mt.bolusTotal.toFixed(1) + ' U · 碳水 ' + mt.carbsTotal.toFixed(0) + ' g</span></li>';
+  }).join('');
+
+  const errHtml = failed.map(p =>
+    '<li onclick="onPickPatient(\'' + esc(p.id) + '\')">' +
+      '<span class="who">' + esc(patientCodeOf(p)) + '</span>' +
+      '<span class="tag hi">拉取失败</span>' +
+      '<span class="pmeta">' + esc(patientErrorMap.get(p.id)) + '（点击可重试）</span></li>'
+  ).join('');
+
+  $('attnTitle').textContent = '共 ' + allPatients.length + ' 名受试者（成功 ' + models.length + (failed.length ? ' · 失败 ' + failed.length : '') + '，按低血糖 TBR 与 TIR 排序）';
+  $('attnBody').className = '';
+  $('attnBody').innerHTML = '<ul class="attn-list">' + okHtml + errHtml + '</ul>';
+}
+
+async function selectPatient(p){
+  const seq = ++patientSeq;
+  const epoch = refreshEpoch;
+  currentPatient = p;
+  currentWin = 'all';
+  tabPages.cgm = tabPages.bolus = tabPages.basal = tabPages.carbs = 1;
+  document.querySelectorAll('#winPills button').forEach(b => b.classList.toggle('on', b.dataset.win === 'all'));
+  resetDashboardView('正在拉取多模态资源…');
+  renderPatients();
+
+  const code = patientCodeOf(p);
+  $('greet').textContent = code + ' 多模态随访档案 · Patient/' + p.id;
+  $('kName').textContent = code;
+  $('kNameSub').textContent = 'Patient/' + p.id + ' · 加载中…';
+  $('kObs').textContent = '…';
+  $('kTir').textContent = '…';
+  $('kTirSub').textContent = '正在计算 CGM 指标…';
+  $('kDose').textContent = '…';
+  $('kDoseSub').textContent = '正在统计给药与碳水…';
+  $('detail').className = 'empty loading';
+  $('detail').textContent = '正在从 HAPI FHIR 拉取多模态资源…';
+
+  try{
+    const m = await fetchPatientModel(p, epoch);
+    if(!isCurrent(seq, p.id)) return;
+    curModel = m;
+    renderDashboard(m);
+    renderPatients();
+    renderScreeningSummary();
+  }catch(e){
+    if(!isCurrent(seq, p.id)) return;
+    patientErrorMap.set(p.id, (e && e.message) || String(e || '加载失败'));
+    resetDashboardView('加载失败，请重试');
+    $('kName').textContent = code;
+    $('kNameSub').textContent = 'Patient/' + p.id + ' · 加载失败';
+    $('kObs').textContent = '--';
+    $('kTir').textContent = '--';
+    $('kTirSub').textContent = '拉取失败';
+    $('kDose').textContent = '--';
+    $('kDoseSub').textContent = '拉取失败';
+    $('detail').className = 'empty';
+    $('detail').textContent = '加载失败：' + (e.message || e);
+    renderPatients();
+    renderScreeningSummary();
+  }
+}
+
+function renderDashboard(m){
+  const mt = m.metrics;
+  $('kName').textContent = m.code;
+  $('kNameSub').textContent = 'Patient/' + m.patient.id + ' · ' + modeMeta(m.mode).shortFull;
+  $('kObs').textContent = mt.statsN;
+  if(mt.statsN){
+    $('kTir').innerHTML = mt.tir.toFixed(1) + '<small>%</small>';
+    $('kTirSub').textContent = '<70 占 ' + mt.tbrAll.toFixed(1) + '% · >180 占 ' + mt.tarAll.toFixed(1) + '%' +
+      (mt.scanCgmCount && !mt.scanOnly ? '（另有手动扫描 ' + mt.scanCgmCount + ' 条未计入）' : '');
+  }else{
+    $('kTir').textContent = '--';
+    $('kTirSub').textContent = '暂无有效 CGM 数据';
+  }
+  $('kDose').innerHTML = mt.insulinTotal.toFixed(1) + ' <small>U</small>';
+  $('kDoseSub').textContent = 'Bolus ' + mt.bolusTotal.toFixed(1) + ' U · Basal ' + mt.basalTotal.toFixed(1) + ' U · 碳水 ' + mt.carbsTotal.toFixed(0) + ' g';
+
+  drawSpark(m.regularCgm.length ? m.regularCgm : m.cgm);
+  drawMultimodalChart(m, null);
+  renderTrendStats(m);
+  renderProfile(m);
+  renderOverviewPanels(m);
+  renderAllTables(m);
+  $('exportText').value = buildSummaryText(m);
+  $('copyBtn').disabled = false;
+  $('dlBtn').disabled = false;
+}
+
+function drawSpark(cgm){
+  const c = $('spark'), ctx = c.getContext('2d'), W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  if(!cgm.length) return;
+  if(cgm.length === 1){
+    ctx.fillStyle = '#358B78';
+    ctx.beginPath(); ctx.arc(W / 2, H / 2, 3, 0, Math.PI * 2); ctx.fill();
+    return;
+  }
+  const vals = cgm.slice(-48).map(x => x.value);
+  let min = Math.min(...vals), max = Math.max(...vals);
+  const span = (max - min) || 1;
+  min -= span * .15; max += span * .15;
+  const X = i => 2 + i * (W - 4) / (vals.length - 1);
+  const Y = v => H - 3 - (v - min) / (max - min) * (H - 6);
+  ctx.beginPath();
+  vals.forEach((v,i) => i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)));
+  ctx.strokeStyle = '#358B78'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.lineTo(X(vals.length - 1), H); ctx.lineTo(X(0), H); ctx.closePath();
+  ctx.fillStyle = 'rgba(178,208,243,.35)'; ctx.fill();
+}
+
+function setWindow(win){
+  currentWin = win;
+  document.querySelectorAll('#winPills button').forEach(b => b.classList.toggle('on', b.dataset.win === win));
+  if(curModel) drawMultimodalChart(curModel, null);
+}
+
+function windowBounds(m){
+  const {minMs, maxMs} = m.metrics;
+  if(!minMs) return [0, 1];
+  if(maxMs <= minMs) return [minMs - 3600000, minMs + 3600000];
+  if(currentWin === 'first7') return [minMs, Math.min(maxMs, minMs + 7 * 86400000)];
+  if(currentWin === 'last7')  return [Math.max(minMs, maxMs - 7 * 86400000), maxMs];
+  if(currentWin === 'last48') return [Math.max(minMs, maxMs - 2 * 86400000), maxMs];
+  return [minMs, maxMs];
+}
+
+function drawMultimodalChart(m, hoverX){
+  const c = $('chart'), ctx = c.getContext('2d'), W = c.width, H = c.height;
+  const padL = 48, padR = 24, padT = 20, padB = 34;
+  ctx.clearRect(0, 0, W, H);
+  ctx.font = '12px sans-serif';
+
+  const [t0, t1] = windowBounds(m);
+  const cgm = m.cgm.filter(x => x.ms >= t0 && x.ms <= t1);
+  const basal = m.basal.filter(b => b.eMs >= t0 && b.sMs <= t1);
+  const bolus = m.bolus.filter(b => b.ms >= t0 && b.ms <= t1);
+  const carbs = m.carbs.filter(x => x.ms >= t0 && x.ms <= t1);
+  if(!cgm.length && !basal.length && !bolus.length && !carbs.length){
+    ctx.fillStyle = '#7d8b87';
+    ctx.fillText('当前时间窗口内无多模态数据', W / 2 - 80, H / 2);
+    return;
+  }
+
+  const vals = cgm.map(x => x.value);
+  const yMin = vals.length ? Math.min(40, Math.floor(Math.min(...vals) / 10) * 10 - 10) : 40;
+  const yMax = vals.length ? Math.max(260, Math.ceil(Math.max(...vals) / 20) * 20 + 20) : 260;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const X = ms => padL + ((ms - t0) / Math.max(1, t1 - t0)) * plotW;
+  const Y = v => padT + plotH - ((v - yMin) / Math.max(1, yMax - yMin)) * plotH;
+
+  // 1. 目标范围绿色底带 (70-180)
+  const y180 = Y(180), y70 = Y(70);
+  ctx.fillStyle = 'rgba(53,139,120,.10)';
+  ctx.fillRect(padL, y180, plotW, Math.max(0, y70 - y180));
+
+  // 2. 水平参考网格
+  ctx.strokeStyle = '#eef2f0'; ctx.fillStyle = '#7d8b87'; ctx.lineWidth = 1;
+  for(const refVal of [70, 140, 180, 250]){
+    if(refVal < yMin || refVal > yMax) continue;
+    const yy = Y(refVal);
+    ctx.beginPath();
+    if(refVal === 70 || refVal === 180) ctx.setLineDash([4,4]); else ctx.setLineDash([]);
+    ctx.strokeStyle = (refVal === 70 || refVal === 180) ? 'rgba(53,139,120,.45)' : '#edf1ef';
+    ctx.moveTo(padL, yy); ctx.lineTo(W - padR, yy); ctx.stroke();
+    ctx.fillText(String(refVal), 10, yy + 4);
+  }
+  ctx.setLineDash([]);
+  ctx.fillText('mg/dL', 8, 13);
+
+  // 3. Basal 基础率阶梯条（固定在底部 0~55px 高度区，按当窗最大速率缩放）
+  const basalRates = basal.filter(b => b.rate != null);
+  if(basalRates.length){
+    const maxRate = Math.max(...basalRates.map(b => b.rate), 0.1);
+    const baseBottom = padT + plotH;
+    ctx.fillStyle = 'rgba(178,208,243,.62)';
+    ctx.strokeStyle = 'rgba(110,162,224,.75)';
+    ctx.lineWidth = 1;
+    for(const seg of basalRates){
+      const xA = Math.max(padL, X(seg.sMs));
+      const xB = Math.min(padL + plotW, X(seg.eMs));
+      const bh = Math.max(3, (seg.rate / maxRate) * 48);
+      if(xB > xA){
+        ctx.fillRect(xA, baseBottom - bh, xB - xA, bh);
+        ctx.strokeRect(xA, baseBottom - bh, xB - xA, bh);
+      }
+    }
+  }
+
+  // 4. CGM 主折线（优先等间隔序列，间隔超过 2.5 小时断开；若含手动扫描点则叠加圆点）
+  const linePts = m.regularCgm.length
+    ? m.regularCgm.filter(x => x.ms >= t0 && x.ms <= t1)
+    : cgm;
+  if(linePts.length === 1){
+    ctx.fillStyle = '#358B78';
+    ctx.beginPath();
+    ctx.arc(X(linePts[0].ms), Y(linePts[0].value), 4, 0, Math.PI * 2);
+    ctx.fill();
+  }else if(linePts.length){
+    ctx.strokeStyle = '#358B78'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    linePts.forEach((pt, i) => {
+      const px = X(pt.ms), py = Y(pt.value);
+      if(i === 0 || (pt.ms - linePts[i-1].ms) > 2.5 * 3600000) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+  }
+  const scanPts = cgm.filter(x => x.src === 'free-scan');
+  for(const pt of scanPts){
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#182A27';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(X(pt.ms), Y(pt.value), 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // 5. Bolus 与 Carbs 事件点标记
+  if(!cgm.length){
+    ctx.fillStyle = '#7d8b87';
+    ctx.fillText('当前窗口无 CGM 读数，仅展示给药 / 碳水事件', W / 2 - 140, H / 2);
+  }
+  for(const b of bolus){
+    const bx = X(b.ms);
+    ctx.fillStyle = '#d97706';
+    ctx.beginPath();
+    ctx.moveTo(bx, padT + 2);
+    ctx.lineTo(bx - 4, padT + 10);
+    ctx.lineTo(bx + 4, padT + 10);
+    ctx.closePath();
+    ctx.fill();
+  }
+  for(const cb of carbs){
+    const cx = X(cb.ms);
+    ctx.fillStyle = '#6b5b95';
+    ctx.beginPath();
+    ctx.arc(cx, padT + 18, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // X 轴时间端点标签（马德里时间）
+  ctx.fillStyle = '#7d8b87';
+  const sLab = fmtMadrid(t0);
+  const eLab = fmtMadrid(t1);
+  ctx.fillText(sLab, padL, H - 10);
+  ctx.fillText(eLab, W - padR - ctx.measureText(eLab).width, H - 10);
+
+  // 6. 鼠标悬停准线与提示
+  const tip = $('chartTip');
+  if(cgm.length && hoverX != null && hoverX >= padL && hoverX <= padL + plotW){
+    const targetMs = t0 + ((hoverX - padL) / plotW) * (t1 - t0);
+    let nearest = cgm[0], bestD = Infinity;
+    for(const pt of cgm){
+      const d = Math.abs(pt.ms - targetMs);
+      if(d < bestD){ bestD = d; nearest = pt; }
+    }
+    const nx = X(nearest.ms), ny = Y(nearest.value);
+    ctx.strokeStyle = 'rgba(24,42,39,.3)'; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(nx, padT); ctx.lineTo(nx, padT + plotH); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.arc(nx, ny, 4.5, 0, Math.PI * 2); ctx.fill();
+
+    const activeBasal = basal.find(b => b.sMs <= nearest.ms && nearest.ms < b.eMs);
+    const nearBolus = bolus.filter(b => Math.abs(b.ms - nearest.ms) <= 1800000);
+    const nearCarbs = carbs.filter(cb => Math.abs(cb.ms - nearest.ms) <= 1800000);
+
+    let html = '<div><b>' + esc(fmtMadrid(nearest.iso)) + '</b></div>' +
+      '<div>CGM：<b>' + nearest.value + '</b> mg/dL</div>';
+    if(activeBasal) html += '<div>Basal：' + activeBasal.rate.toFixed(2) + ' U/h</div>';
+    if(nearBolus.length) html += '<div>±30m Bolus：' + nearBolus.map(b => b.dose + 'U').join(', ') + '</div>';
+    if(nearCarbs.length) html += '<div>±30m 碳水：' + nearCarbs.map(x => x.grams + 'g').join(', ') + '</div>';
+    tip.innerHTML = html;
+    tip.style.display = 'block';
+    const rect = c.getBoundingClientRect();
+    const cssX = nx * rect.width / W;
+    const leftPx = (cssX > rect.width * 0.66) ? Math.max(8, cssX - 195) : (cssX + 12);
+    tip.style.left = leftPx + 'px';
+    tip.style.top = '14px';
+  }else{
+    tip.style.display = 'none';
+  }
+
+  c.onmousemove = e => {
+    const r = c.getBoundingClientRect();
+    const mx = (e.clientX - r.left) * W / r.width;
+    drawMultimodalChart(m, mx);
+  };
+  c.onmouseleave = () => drawMultimodalChart(m, null);
+}
+
+function renderTrendStats(m){
+  const mt = m.metrics;
+  if(!mt.statsN){
+    $('trendStats').innerHTML =
+      '<div class="stat"><div class="sl">CGM 均值 / SD</div><div class="sv">-- <small>暂无有效 CGM 数据</small></div></div>' +
+      '<div class="stat"><div class="sl">估算 GMI / 波动 CV</div><div class="sv">-- <small>暂无有效 CGM 数据</small></div></div>' +
+      '<div class="stat"><div class="sl">极值范围（Min / Max）</div><div class="sv">-- <small>mg/dL</small></div></div>';
+    return;
+  }
+  $('trendStats').innerHTML =
+    '<div class="stat"><div class="sl">CGM 均值 / SD</div><div class="sv">' + mt.mean.toFixed(1) + ' <small>± ' + mt.sd.toFixed(1) + ' mg/dL</small></div></div>' +
+    '<div class="stat"><div class="sl">估算 GMI / 波动 CV</div><div class="sv">' + mt.gmi.toFixed(2) + '% <small>CV ' + mt.cv.toFixed(1) + '%</small></div></div>' +
+    '<div class="stat"><div class="sl">极值范围（Min / Max）</div><div class="sv">' + mt.min + ' ~ ' + mt.max + ' <small>mg/dL</small></div></div>';
+}
+
+function renderProfile(m){
+  const mt = m.metrics;
+  const rows = [
+    ['受试者编号', m.code],
+    ['FHIR ID', 'Patient/' + m.patient.id],
+    ['给药模式', modeMeta(m.mode).full],
+    ['观测跨度（Madrid）', mt.minMs ? (fmtMadrid(mt.minMs) + ' ~ ' + fmtMadrid(mt.maxMs) + '（全模态约 ' + mt.spanDays.toFixed(1) + ' 天）') : '暂无时间记录'],
+    ['CGM 数据源', mt.cgmSourceLabel + '（LOINC 99504-3' + (mt.scanCgmCount && !mt.scanOnly ? '，已剔除 ' + mt.scanCgmCount + ' 条手动扫描参与统计' : '') + '）'],
+    ['胰岛素给药', 'Bolus ' + m.bolus.length + ' 次（' + mt.bolusTotal.toFixed(1) + ' U）· Basal ' + m.basal.length + ' 段（' + mt.basalTotal.toFixed(1) + ' U）'],
+    ['饮食碳水', m.carbs.length + ' 次（' + mt.carbsTotal.toFixed(0) + ' g / ' + mt.exchangesTotal.toFixed(1) + ' exchanges）'],
+    ['方案摘要', m.stmt ? ((m.stmt.medicationCodeableConcept && m.stmt.medicationCodeableConcept.text) || 'active') : '未填写'],
+  ];
+  $('detail').className = '';
+  $('detail').innerHTML = '<table>' + rows.map(r => '<tr><th style="width:128px">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>').join('') + '</table>';
+}
+
+function donutPanel(segs, total, centerLabel){
+  const R = 52, C = 2 * Math.PI * R;
+  let acc = 0;
+  const arcs = segs.filter(x => x.value > 0).map(x => {
+    const frac = total ? x.value / total : 0;
+    const len = Math.max(0, frac * C - 1.5);
+    const el = '<circle cx="68" cy="68" r="' + R + '" fill="none" stroke="' + x.color + '" stroke-width="20" ' +
+      'stroke-dasharray="' + len.toFixed(1) + ' ' + (C - len).toFixed(1) + '" ' +
+      'stroke-dashoffset="' + (-acc * C).toFixed(1) + '" transform="rotate(-90 68 68)">' +
+      '<title>' + esc(x.label) + ' ' + x.value + ' (' + (frac * 100).toFixed(1) + '%)</title></circle>';
+    acc += frac;
+    return el;
+  }).join('');
+  const svg = '<svg width="136" height="136" viewBox="0 0 136 136" role="img" aria-label="' + esc(centerLabel) + '">' +
+    '<circle cx="68" cy="68" r="' + R + '" fill="none" stroke="#eef2f0" stroke-width="20"/>' + arcs +
+    '<text x="68" y="64" text-anchor="middle" font-size="19" font-weight="700" fill="#182A27">' + esc(total.toFixed ? total.toFixed(0) : total) + '</text>' +
+    '<text x="68" y="82" text-anchor="middle" font-size="11" fill="#7d8b87">' + esc(centerLabel) + '</text></svg>';
+  const leg = '<ul class="chart-legend">' + segs.map(x =>
+    '<li><i style="background:' + x.color + '"></i>' + esc(x.label) + '<b>' + esc(x.disp ?? x.value) + '</b><span class="pct">' +
+    (total ? (x.value / total * 100).toFixed(1) : '0.0') + '%</span></li>'
+  ).join('') + '</ul>';
+  return '<div class="donut-wrap">' + svg + leg + '</div>';
+}
+
+function renderOverviewPanels(m){
+  const mt = m.metrics;
+  $('chartsTitle').textContent = m.code + '（Patient/' + m.patient.id + '）';
+
+  // ① CGM 核心指标
+  if(!mt.statsN){
+    $('panelSummary').className = 'chart-empty';
+    $('panelSummary').textContent = '暂无有效 CGM 数据';
+  }else{
+    $('panelSummary').className = '';
+    $('panelSummary').innerHTML = '<ul class="doc-list">' +
+      '<li><span>目标范围时间 TIR（70–180）</span><b>' + mt.tir.toFixed(1) + '%（' + mt.inRange + '/' + mt.statsN + ' 条）</b></li>' +
+      '<li><span>低血糖 TBR（&lt;70 / &lt;54）</span><b>' + mt.tbrAll.toFixed(1) + '%（极低 ' + mt.veryLo + ' 条）</b></li>' +
+      '<li><span>高血糖 TAR（&gt;180 / &gt;250）</span><b>' + mt.tarAll.toFixed(1) + '%（严重 ' + mt.veryHi + ' 条）</b></li>' +
+      '<li><span>血糖均值 ± SD / 变异系数 CV</span><b>' + mt.mean.toFixed(1) + ' ± ' + mt.sd.toFixed(1) + ' mg/dL · CV ' + mt.cv.toFixed(1) + '%</b></li>' +
+      '<li><span>估算糖化 GMI</span><b>' + mt.gmi.toFixed(2) + '%</b></li>' +
+    '</ul>' +
+    (mt.scanCgmCount && !mt.scanOnly ? '<p class="note" style="margin-top:8px">统计口径：已剔除 ' + mt.scanCgmCount + ' 条手动扫描读数（source=free-scan），仅按等间隔样本统计。</p>' : '');
+  }
+
+  // ② 五区间分布图
+  $('chartGlucose').className = mt.statsN ? '' : 'chart-empty';
+  $('chartGlucose').innerHTML = mt.statsN ? donutPanel([
+    {label: '严重偏高 >250', value: mt.veryHi, color: '#991b1b'},
+    {label: '偏高 181–250',  value: mt.hi,     color: '#dc2626'},
+    {label: '达标 70–180',   value: mt.inRange,color: '#358B78'},
+    {label: '偏低 54–69',    value: mt.lo,     color: '#d97706'},
+    {label: '极低 <54',      value: mt.veryLo, color: '#92400e'},
+  ], mt.statsN, '条统计读数') : '暂无有效 CGM 数据';
+
+  // ③ 胰岛素构成
+  $('panelInsulin').className = '';
+  const insDailyText = mt.insulinSpanDays > 0
+    ? '日均约 <b>' + (mt.insulinTotal / mt.insulinSpanDays).toFixed(1) + ' U/天</b>（按给药跨度 ' + mt.insulinSpanDays.toFixed(1) + ' 天估算）'
+    : '暂无有效给药时间跨度';
+  const insHtml = mt.insulinTotal > 0 ? donutPanel([
+    {label: 'Bolus 快效推注', value: mt.bolusTotal, disp: mt.bolusTotal.toFixed(1) + ' U', color: '#d97706'},
+    {label: (m.mode === 'csii' ? 'Basal 泵基础' : (m.mode === 'mdi' ? 'Basal 均摊基础' : 'Basal 基础率')), value: mt.basalTotal, disp: mt.basalTotal.toFixed(1) + ' U', color: '#5c94d8'},
+  ], mt.insulinTotal, '总 U') : '<div class="chart-empty">无胰岛素总量记录</div>';
+  $('panelInsulin').innerHTML = insHtml +
+    '<p class="note" style="margin-top:10px">合计 <b>' + mt.insulinTotal.toFixed(1) + ' U</b>（' + insDailyText + '）：Bolus ' +
+    m.bolus.length + ' 次 · Basal ' + m.basal.length + ' 段。' +
+    (mt.basalDerivedCount > 0 ? '其中 ' + mt.basalDerivedCount + ' 段按速率×时长折算剂量。' : '') +
+    (mt.basalMissingDoseCount > 0 ? '另有 ' + mt.basalMissingDoseCount + ' 段缺少 dose.value 且无法按 U/h 折算，统计偏低。' : '') +
+    (m.mode === 'mdi' ? (m.basal.length === 0 ? '当前未查询到 Basal 分段（若原始 basal_rate 全为 0 则不生成）。' : '该 MDI 受试者 Basal 为日长效均摊至 5 分钟导出段。') : '') + '</p>';
+
+  // ④ 饮食碳水节律（早 5-10 / 午 11-16 / 晚 17-22 / 夜间 23-4）
+  $('panelCarbs').className = m.carbs.length ? '' : 'chart-empty';
+  if(!m.carbs.length){
+    $('panelCarbs').textContent = '暂无饮食碳水记录';
+  }else{
+    const buckets = [
+      {label: '早餐 05-10h', grams: 0, cnt: 0, color: '#6b5b95'},
+      {label: '午餐 11-16h', grams: 0, cnt: 0, color: '#358B78'},
+      {label: '晚餐 17-22h', grams: 0, cnt: 0, color: '#5c94d8'},
+      {label: '夜间 23-04h', grams: 0, cnt: 0, color: '#d97706'},
+    ];
+    for(const c of m.carbs){
+      const h = madridHour(c.ms);
+      const bi = (h >= 5 && h <= 10) ? 0 : (h >= 11 && h <= 16) ? 1 : (h >= 17 && h <= 22) ? 2 : 3;
+      buckets[bi].grams += c.grams;
+      buckets[bi].cnt++;
+    }
+    const maxB = Math.max(...buckets.map(b => b.grams), 1);
+    const carbDailyText = mt.carbSpanDays > 0
+      ? '日均碳水约 <b>' + (mt.carbsTotal / mt.carbSpanDays).toFixed(1) + ' g/天</b>（按进餐跨度 ' + mt.carbSpanDays.toFixed(1) + ' 天估算）'
+      : '暂无有效进餐时间跨度';
+    $('panelCarbs').innerHTML = buckets.map(b =>
+      '<div class="bar-row"><span>' + esc(b.label) + '</span>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + (b.grams / maxB * 100).toFixed(1) + '%;background:' + b.color + '"></div></div>' +
+      '<span class="bv">' + b.grams.toFixed(0) + ' g (' + b.cnt + '次)</span></div>'
+    ).join('') + '<p class="note" style="margin-top:8px">' + carbDailyText + '，总计 ' +
+      mt.exchangesTotal.toFixed(1) + ' 份（原始数据 1 份 = 10 g）。</p>';
+  }
+
+  // ⑤ 口径与临床观察提醒
+  const notes = [];
+  if(!mt.statsN){
+    notes.push({lv:'lo', t:'暂无有效 CGM 数据', do:'当前库内无 LOINC 99504-3 血糖读数，暂不计算 TIR / TBR / TAR 与波动指标。'});
+  }else{
+    if(mt.tbrAll >= 4) notes.push({lv:'hi', t:'低血糖暴露偏高（TBR ' + mt.tbrAll.toFixed(1) + '%，共识关注阈值 ≥4%）', do:'重点观察低谷多出现在夜间还是餐后 2–4 小时，结合 Bolus 与 Basal 曲线定位原因。'});
+    if(mt.veryLo > 0) notes.push({lv:'hi', t:'存在严重低血糖（<54 mg/dL 共 ' + mt.veryLo + ' 条，占 ' + (mt.veryLo/mt.statsN*100).toFixed(1) + '%）', do:'建议在时序图切换「前 7 天 / 后 7 天」查看极低谷前后的给药和进食间隔。'});
+    if(mt.veryHi > 0) notes.push({lv:'hi', t:'存在严重高血糖（>250 mg/dL 共 ' + mt.veryHi + ' 条，占 ' + (mt.veryHi/mt.statsN*100).toFixed(1) + '%）', do:'重点排查高血糖峰前的碳水摄入与追加推注是否滞后或剂量不足。'});
+    if(mt.tarAll > 25) notes.push({lv:'hi', t:'高血糖暴露偏高（TAR >180 占 ' + mt.tarAll.toFixed(1) + '%，共识关注阈值 >25%）', do:'关注餐后及夜间高血糖持续时段，结合 Bolus 与基础率调整情况排查高血糖来源。'});
+    if(mt.tir < 70) notes.push({lv:'lo', t:'目标范围达标率未达 70%（TIR ' + mt.tir.toFixed(1) + '%）', do:'建议结合高低血糖分布与给药事件，优先减少低血糖后再收窄高血糖漂移。'});
+    if(mt.cv >= 36) notes.push({lv:'lo', t:'血糖变异系数 CV = ' + mt.cv.toFixed(1) + '%（≥36% 提示波动较大）', do:'结合餐前碳水份数与追加推注匹配度分析高血糖峰与回调幅度。'});
+    if(mt.scanOnly) notes.push({lv:'lo', t:'仅含手动扫描 CGM 读数（非等间隔）', do:'当前 TIR 与均值由 free-scan 手动扫描估算，可能受手动扫描频次偏倚影响。'});
+    else if(mt.scanCgmCount > 0) notes.push({lv:'lo', t:'已剔除 ' + mt.scanCgmCount + ' 条手动扫描读数（source=free-scan）参与统计', do:'手动扫描点仅保留在时序图散点与明细表中，不参与等间隔 TIR / 均值 / GMI 加权。'});
+  }
+  if(m.mode === 'unknown') notes.push({lv:'lo', t:'给药模式未明确（缺少 MedicationStatement / Basal 模式标记）', do:'若数据尚未导入完整或来自自定义来源，请核对 MedicationStatement 资源。'});
+  if(m.mode === 'mdi' && m.basal.length > 0) notes.push({lv:'lo', t:'MDI 口径提示：当前 Basal 为长效胰岛素按 5 分钟均摊的导出分段', do:'查看 FHIR note 已标注 derived-basal-prorated，勿直接等同于胰岛素泵瞬时输注速率。'});
+  if(m.mode === 'mdi' && m.basal.length === 0) notes.push({lv:'lo', t:'未查询到 Basal 基础率分段', do:'若原数据该受试者 basal_rate 全为 0 则导入时不生成分段；若为导入不完整，请核对 MedicationAdministration 导入日志。'});
+  if(mt.basalDerivedCount > 0) notes.push({lv:'lo', t:'已对 ' + mt.basalDerivedCount + ' 段缺少 dose.value 的 Basal 按速率 × 时长补算总剂量', do:'依据 dosage.rateQuantity 与 effectivePeriod 时长估算。'});
+  if(mt.basalMissingDoseCount > 0) notes.push({lv:'hi', t:'有 ' + mt.basalMissingDoseCount + ' 段 Basal 缺少 dose.value 且无法按时间速率折算', do:'该受试者的胰岛素总量与日均值可能存在低估，请检查原始资源剂量与速率单位。'});
+  if(mt.mixedCadenceExcluded5m > 0) notes.push({lv:'lo', t:'检测到混合采样频率，已优先按原生 15m 统计', do:'同一受试者同时存在 free-historic-15m 与 ' + mt.mixedCadenceExcluded5m + ' 条 5m fallback，已排除 fallback 避免高频权重偏移。'});
+  if(mt.unitSkippedCount > 0) notes.push({lv:'hi', t:'已跳过 ' + mt.unitSkippedCount + ' 条无法识别单位的记录', do:'请核对 FHIR Observation / MedicationAdministration 的 unit 与 code。'});
+  if(!notes.length) notes.push({lv:'', t:'各项 CGM 共识核心指标均处在平稳参考范围', do:'可在下方多标签页核对任意时间点（Madrid 时区）的原始导入记录。'});
+
+  $('panelFlags').className = '';
+  $('panelFlags').innerHTML = '<ul class="flag-list">' + notes.map(f =>
+    '<li><span class="tag ' + f.lv + '">' + esc(f.t) + '</span><span class="do">' + esc(f.do) + '</span></li>'
+  ).join('') + '</ul>';
+}
+
+function pagerHtml(page, total, kind){
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  return '<button type="button" ' + (page <= 1 ? 'disabled' : '') + ' onclick="turnPage(\'' + kind + '\',-1)">上一页</button>' +
+    '<span>第 ' + page + ' / ' + pages + ' 页 · 共 ' + total + ' 条</span>' +
+    '<button type="button" ' + (page >= pages ? 'disabled' : '') + ' onclick="turnPage(\'' + kind + '\',1)">下一页</button>';
+}
+
+function turnPage(kind, delta){
+  tabPages[kind] = Math.max(1, tabPages[kind] + delta);
+  if(curModel) renderTableKind(curModel, kind);
+}
+
+function selectTab(kind){
+  activeTab = kind;
+  const order = ['cgm', 'bolus', 'basal', 'carbs'];
+  for(const k of order){
+    const tab = $('tab-' + k);
+    const panel = $('panel-' + k);
+    const on = (k === kind);
+    tab.setAttribute('aria-selected', String(on));
+    panel.hidden = !on;
+    if(on) panel.setAttribute('tabindex', '0'); else panel.removeAttribute('tabindex');
+  }
+}
+
+$('detailTabs').addEventListener('keydown', e => {
+  const order = ['cgm', 'bolus', 'basal', 'carbs'];
+  const idx = order.indexOf(activeTab);
+  if(idx < 0) return;
+  let nextIdx = idx;
+  if(e.key === 'ArrowRight') nextIdx = (idx + 1) % order.length;
+  else if(e.key === 'ArrowLeft') nextIdx = (idx - 1 + order.length) % order.length;
+  else if(e.key === 'Home') nextIdx = 0;
+  else if(e.key === 'End') nextIdx = order.length - 1;
+  else return;
+  e.preventDefault();
+  selectTab(order[nextIdx]);
+  $('tab-' + order[nextIdx]).focus();
+});
+
+function renderAllTables(m){
+  $('detailTitle').textContent = m.code + '（CGM ' + m.cgm.length + ' · Bolus ' + m.bolus.length + ' · Basal ' + m.basal.length + ' 段 · 碳水 ' + m.carbs.length + '）';
+  for(const k of ['cgm', 'bolus', 'basal', 'carbs']) renderTableKind(m, k);
+}
+
+function renderTableKind(m, kind){
+  const list = [...m[kind]].reverse();
+  const total = list.length;
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if(tabPages[kind] > pages) tabPages[kind] = pages;
+  const page = tabPages[kind];
+  const slice = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const tbody = $('tbody-' + kind);
+
+  if(!slice.length){
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">当前受试者暂无此模态记录</td></tr>';
+    $('pager-' + kind).innerHTML = '';
+    return;
+  }
+
+  if(kind === 'cgm'){
+    tbody.innerHTML = slice.map(r => {
+      const tag = r.value < 54 ? '<span class="tag hi">↓↓ 严重低 &lt;54</span>'
+        : r.value < 70 ? '<span class="tag lo">↓ 偏低 &lt;70</span>'
+        : r.value > 250 ? '<span class="tag hi">↑↑ 严重高 &gt;250</span>'
+        : r.value > 180 ? '<span class="tag hi">↑ 偏高 &gt;180</span>'
+        : '<span class="tag">目标范围 70–180</span>';
+      return '<tr><td data-label="时间（Madrid）">' + esc(fmtMadrid(r.iso)) + '</td>' +
+        '<td data-label="数值"><b>' + esc(r.value) + '</b> mg/dL</td>' +
+        '<td data-label="TIR 区间判定">' + tag + '</td>' +
+        '<td data-label="采样来源">' + esc(r.note || '99504-3') + '</td></tr>';
+    }).join('');
+  }else if(kind === 'bolus'){
+    tbody.innerHTML = slice.map(r =>
+      '<tr><td data-label="时间（Madrid）">' + esc(fmtMadrid(r.iso)) + '</td>' +
+      '<td data-label="单次推注剂量"><b>' + esc(r.dose) + '</b> U</td>' +
+      '<td data-label="编码">ATC A10AB</td>' +
+      '<td data-label="备注">' + esc(r.note || 'type=bolus') + '</td></tr>'
+    ).join('');
+  }else if(kind === 'basal'){
+    tbody.innerHTML = slice.map(r =>
+      '<tr><td data-label="起始–结束时间">' + esc(fmtMadrid(r.startIso)) + ' ~ ' + esc(fmtMadrid(r.endIso)) + '</td>' +
+      '<td data-label="时长">' + esc(r.durMin) + ' 分钟</td>' +
+      '<td data-label="速率"><b>' + esc(r.rate != null ? (r.rate.toFixed(2).replace(/\.?0+$/, '') + ' U/h' + (r.rateDerived ? '（均速）' : '')) : '未标明') + '</b></td>' +
+      '<td data-label="段内总剂量">' + esc(r.total != null ? (r.total.toFixed(2).replace(/\.?0+$/, '') + ' U' + (r.derived ? '（折算）' : '')) : '缺失') + '</td>' +
+      '<td data-label="模式说明"><span class="tag ' + modeMeta(m.mode).tagCls + '">' + esc(r.note) + '</span></td></tr>'
+    ).join('');
+  }else if(kind === 'carbs'){
+    tbody.innerHTML = slice.map(r =>
+      '<tr><td data-label="时间（Madrid）">' + esc(fmtMadrid(r.iso)) + '</td>' +
+      '<td data-label="碳水克数"><b>' + esc(r.grams) + '</b> g</td>' +
+      '<td data-label="原始份数">' + esc(r.exchanges) + ' 份</td>' +
+      '<td data-label="编码">LOINC 9059-7</td></tr>'
+    ).join('');
+  }
+  $('pager-' + kind).innerHTML = pagerHtml(page, total, kind);
+}
+
+function buildSummaryText(m){
+  const mt = m.metrics;
+  const cgmLines = mt.statsN ? [
+    '## 1. CGM 血糖控制（LOINC 99504-3 · ' + mt.cgmSourceLabel + '）',
+    '- 统计口径：共 ' + mt.statsN + ' 条有效样本' +
+      (mt.scanOnly ? '（注：仅含手动扫描 free-scan，非等间隔）' : (mt.scanCgmCount ? '（已剔除 ' + mt.scanCgmCount + ' 条 free-scan 手动扫描）' : '')),
+    '- TIR (70–180 mg/dL)：' + mt.tir.toFixed(1) + '%（' + mt.inRange + '/' + mt.statsN + '）',
+    '- TBR (<70 / <54 mg/dL)：' + mt.tbrAll.toFixed(1) + '%（其中 <54 占 ' + (mt.veryLo/mt.statsN*100).toFixed(1) + '%）',
+    '- TAR (>180 / >250 mg/dL)：' + mt.tarAll.toFixed(1) + '%（其中 >250 占 ' + (mt.veryHi/mt.statsN*100).toFixed(1) + '%）',
+    '- 均值 ± SD：' + mt.mean.toFixed(1) + ' ± ' + mt.sd.toFixed(1) + ' mg/dL · CV ' + mt.cv.toFixed(1) + '% · GMI ' + mt.gmi.toFixed(2) + '%',
+  ] : [
+    '## 1. CGM 血糖控制（LOINC 99504-3）',
+    '- 暂无有效 CGM 读数，跳过 TIR / TBR / TAR / GMI 统计。',
+  ];
+  const insDailyStr = mt.insulinSpanDays > 0
+    ? '日均约 ' + (mt.insulinTotal / mt.insulinSpanDays).toFixed(1) + ' U/天（按给药跨度 ' + mt.insulinSpanDays.toFixed(1) + ' 天估算）'
+    : '暂无有效给药时间跨度';
+  const carbDailyStr = mt.carbSpanDays > 0
+    ? '，日均约 ' + (mt.carbsTotal / mt.carbSpanDays).toFixed(1) + ' g/天（按进餐跨度 ' + mt.carbSpanDays.toFixed(1) + ' 天估算）'
+    : '';
+  return [
+    '# HUPA-UCM 多模态受试者摘要 · ' + m.code,
+    '',
+    '- FHIR Patient：Patient/' + m.patient.id + '（' + m.code + '）',
+    '- 给药模式：' + modeMeta(m.mode).full,
+    '- 观测时间窗（Europe/Madrid）：' + (mt.minMs ? fmtMadrid(mt.minMs) + ' ~ ' + fmtMadrid(mt.maxMs) + '（约 ' + mt.spanDays.toFixed(1) + ' 天）' : '暂无时间记录'),
+    '- 数据来源：本地 HAPI FHIR R4（HUPA-UCM 公开 T1D 数据集，DOI: 10.17632/3hbcscwz44.1）',
+    '',
+    ...cgmLines,
+    '',
+    '## 2. 胰岛素与饮食碳水',
+    '- Bolus 推注（ATC A10AB）：' + m.bolus.length + ' 次，总计 ' + mt.bolusTotal.toFixed(1) + ' U',
+    '- Basal 基础率（ATC A10A）：' + m.basal.length + ' 段，总计 ' + mt.basalTotal.toFixed(1) + ' U' +
+      (mt.basalDerivedCount ? '（含 ' + mt.basalDerivedCount + ' 段按速率×时长折算）' : '') +
+      (mt.basalMissingDoseCount ? '（另有 ' + mt.basalMissingDoseCount + ' 段缺少 dose.value，统计不完整）' : ''),
+    '- 合计胰岛素：' + mt.insulinTotal.toFixed(1) + ' U（' + insDailyStr + '）',
+    '- 饮食碳水（LOINC 9059-7）：' + m.carbs.length + ' 次，总计 ' + mt.carbsTotal.toFixed(0) + ' g（' + mt.exchangesTotal.toFixed(1) + ' 份' + carbDailyStr + '）',
+  ].join('\n');
+}
+
+async function exportSummary(mode){
+  const msg = $('exportMsg');
+  if(!curModel){msg.textContent = '请先选择受试者。'; return;}
+  const text = buildSummaryText(curModel);
+  $('exportText').value = text;
+  if(mode === 'download'){
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], {type: 'text/markdown;charset=utf-8'}));
+    a.download = 'HUPA-' + curModel.code + '-多模态摘要.md';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    msg.textContent = '已下载 Markdown 摘要。';
+    return;
+  }
+  try{
+    await navigator.clipboard.writeText(text);
+    msg.textContent = '已复制到剪贴板。';
+  }catch{
+    $('exportText').select();
+    msg.textContent = '剪贴板权限受限，已选中文本，请按 Ctrl+C 复制。';
+  }
+}
+
+loadPatients();
+</script>
+</body>
+</html>
