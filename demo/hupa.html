@@ -28,9 +28,31 @@ nav button.on{background:var(--mint);color:var(--teal-dark);font-weight:600}
 section.card,div.card{scroll-margin-top:84px}
 @keyframes flash{0%{box-shadow:0 0 0 3px var(--teal)}100%{box-shadow:var(--shadow)}}
 .flash{animation:flash 1.6s ease-out}
-#conn{font-size:12.5px;padding:7px 14px;border-radius:999px;background:var(--mint2);color:var(--muted);white-space:nowrap}
-#conn.ok{background:var(--mint);color:var(--teal-dark)}
-#conn.bad{background:var(--red-bg);color:var(--red)}
+#conn{font-size:12.5px;padding:7px 14px;border-radius:999px;background:var(--mint2);color:var(--muted);white-space:nowrap;border:1px solid transparent;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+#conn:hover{border-color:var(--teal);filter:brightness(.98)}
+#conn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#conn.ok{background:var(--mint);color:var(--teal-dark);border-color:#c6e6d9}
+#conn.bad{background:var(--red-bg);color:var(--red);border-color:#f4c7c3}
+#conn::after{content:"▾";font-size:11px;opacity:.75}
+/* FHIR 连接详情弹窗（依据 Modern Web Guidance 原生 dialog 规范） */
+dialog:modal{overscroll-behavior:contain;margin:auto;border:1px solid var(--line);border-radius:20px;padding:0;max-width:580px;width:calc(100vw - 32px);max-height:min(84vh,720px);background:var(--card);color:var(--ink);box-shadow:0 18px 50px rgba(24,42,39,.18)}
+dialog::backdrop{overflow:hidden;overscroll-behavior:contain;background:rgba(24,42,39,.38);backdrop-filter:blur(2px)}
+.dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px 14px;border-bottom:1px solid var(--line)}
+.dlg-head h1{margin:0;font-size:16.5px;font-weight:700}
+.dlg-body{padding:16px 22px 22px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;max-height:calc(min(84vh,720px) - 62px)}
+.dlg-sec{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+.dlg-sec h2{margin:0 0 8px;font-size:13.5px;color:var(--teal-dark)}
+.link-pills{display:flex;gap:8px;flex-wrap:wrap}
+.link-pill{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--teal-dark);font-size:12.5px;text-decoration:none;font-weight:500}
+.link-pill:hover{background:var(--mint2);border-color:var(--teal)}
+.dlg-kv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;font-size:13px}
+.dlg-kv div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.dlg-kv .k{color:var(--muted);font-size:11.5px}
+.dlg-kv .v{font-weight:700;font-size:15px;margin-top:2px}
+.url-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.url-row input{flex:1;min-width:200px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#fff}
+.url-row input:focus{outline:none;border-color:var(--teal)}
+@media(max-width:520px){.dlg-kv{grid-template-columns:1fr}}
 /* 问候区 */
 .hero{max-width:1360px;margin:0 auto;padding:24px 28px 4px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .hero h1{margin:0;font-size:26px;letter-spacing:.2px}
@@ -178,7 +200,7 @@ tbody tr:hover td{background:#fafdfc}
     <button type="button" data-view="export" onclick="navTo('export')">导出摘要</button>
   </nav>
   <span class="tag csii">FHIR R4 · HUPA-UCM</span>
-  <div id="conn">正在连接服务器…</div>
+  <button type="button" id="conn" aria-haspopup="dialog" title="点击查看 FHIR 服务器详情、原始接口与切换地址" onclick="openConnModal()">正在连接服务器…</button>
 </header>
 
 <div class="hero">
@@ -380,8 +402,49 @@ tbody tr:hover td{background:#fafdfc}
   </section>
 </main>
 
+<dialog id="connDialog" closedby="any" aria-labelledby="connDialogTitle">
+  <div class="dlg-head">
+    <h1 id="connDialogTitle">FHIR R4 数据源与服务器详情</h1>
+    <form method="dialog">
+      <button type="submit" class="btn" autofocus>关闭</button>
+    </form>
+  </div>
+  <div class="dlg-body">
+    <div class="dlg-sec">
+      <h2>1. 当前连接与快捷入口</h2>
+      <p class="note" id="dlgStatusNote" style="margin-bottom:10px"></p>
+      <div class="link-pills" id="dlgQuickLinks"></div>
+    </div>
+
+    <div class="dlg-sec">
+      <h2>2. 容器库内实时资源统计 <span class="res" id="dlgCountTime" style="color:var(--muted);font-weight:400;font-size:12px"></span></h2>
+      <div class="dlg-kv" id="dlgCounts">
+        <div><div class="k">状态</div><div class="v">加载中…</div></div>
+      </div>
+      <p class="note" style="margin-top:8px">若容器总患者数大于 HUPA 队列人数，说明同库还并存 Synthea 等其他患者，当前工作台按 <code>urn:hupa-ucm:fhir</code> 严格隔离读取。</p>
+    </div>
+
+    <div class="dlg-sec" id="dlgSubjectSec">
+      <h2>3. 当前选中受试者的原始 FHIR 资源</h2>
+      <div class="link-pills" id="dlgSubjectLinks"></div>
+    </div>
+
+    <div class="dlg-sec">
+      <h2>4. 切换或自定义 FHIR 服务器地址</h2>
+      <p class="note">默认连接本机 Docker HAPI FHIR（<code>http://localhost:8080/fhir</code>）。修改后将保存在浏览器本地并立即重连。</p>
+      <form class="url-row" onsubmit="applyCustomFhirBase(event)">
+        <input id="fhirBaseInput" type="url" required placeholder="http://localhost:8080/fhir" aria-label="FHIR R4 服务器基址" />
+        <button type="submit" class="btn primary">保存并重连</button>
+        <button type="button" class="btn" onclick="resetFhirBase()">恢复默认</button>
+      </form>
+      <p class="note" id="dlgUrlMsg" style="margin-top:6px"></p>
+    </div>
+  </div>
+</dialog>
+
 <script>
-const BASE = localStorage.getItem('fhirBase') || 'http://localhost:8080/fhir';
+const DEFAULT_BASE = 'http://localhost:8080/fhir';
+let BASE = localStorage.getItem('fhirBase') || DEFAULT_BASE;
 const ID_SYSTEM = 'urn:hupa-ucm:fhir';
 const LOINC_CGM = '99504-3';
 const LOINC_CARBS = '9059-7';
@@ -2011,6 +2074,134 @@ async function exportSummary(mode){
     msg.textContent = '剪贴板权限受限，已选中文本，请按 Ctrl+C 复制。';
   }
 }
+
+let connProbeSeq = 0;
+
+function safeFhirUrl(pathAndQuery){
+  return BASE.replace(/\/+$/, '') + pathAndQuery;
+}
+
+async function fetchSummaryCount(resourceType, extraParams = ''){
+  const qs = extraParams ? (extraParams + '&_summary=count') : '_summary=count';
+  const url = safeFhirUrl('/' + resourceType + '?' + qs);
+  const signal = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined;
+  const r = await fetch(url, {headers: {Accept: 'application/fhir+json', 'Cache-Control': 'no-cache'}, signal});
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  const b = await r.json();
+  return typeof b.total === 'number' ? b.total : '--';
+}
+
+function renderConnDialogStatic(){
+  const ok = $('conn').classList.contains('ok');
+  $('dlgStatusNote').innerHTML =
+    '当前地址：<code>' + esc(BASE) + '</code> · 状态：<b>' + esc($('conn').textContent) + '</b>';
+  $('fhirBaseInput').value = BASE;
+  $('dlgUrlMsg').textContent = '';
+
+  const links = [
+    {lbl: '打开 HAPI Swagger 文档', href: safeFhirUrl('/swagger-ui/')},
+    {lbl: '查看服务端 CapabilityStatement (/metadata)', href: safeFhirUrl('/metadata')},
+    {lbl: '查看 HUPA 队列 Patient JSON', href: safeFhirUrl('/Patient?identifier=' + encodeURIComponent(ID_SYSTEM + '|') + '&_count=50')},
+  ];
+  $('dlgQuickLinks').innerHTML = links.map(x =>
+    '<a class="link-pill" href="' + esc(x.href) + '" target="_blank" rel="noopener noreferrer">' + esc(x.lbl) + ' ↗</a>'
+  ).join('');
+
+  if(currentPatient){
+    const pid = currentPatient.id;
+    const code = patientCodeOf(currentPatient);
+    const subLinks = [
+      {lbl: code + ' · Patient/' + pid, href: safeFhirUrl('/Patient/' + encodeURIComponent(pid))},
+      {lbl: 'CGM 血糖 (99504-3)', href: safeFhirUrl('/Observation?subject=Patient/' + encodeURIComponent(pid) + '&code=' + encodeURIComponent('http://loinc.org|' + LOINC_CGM) + '&_count=50')},
+      {lbl: '碳水摄入 (9059-7)', href: safeFhirUrl('/Observation?subject=Patient/' + encodeURIComponent(pid) + '&code=' + encodeURIComponent('http://loinc.org|' + LOINC_CARBS) + '&_count=50')},
+      {lbl: '胰岛素给药记录', href: safeFhirUrl('/MedicationAdministration?subject=Patient/' + encodeURIComponent(pid) + '&_count=50')},
+    ];
+    $('dlgSubjectLinks').innerHTML = subLinks.map(x =>
+      '<a class="link-pill" href="' + esc(x.href) + '" target="_blank" rel="noopener noreferrer">' + esc(x.lbl) + ' ↗</a>'
+    ).join('');
+    $('dlgSubjectSec').hidden = false;
+  }else{
+    $('dlgSubjectSec').hidden = true;
+  }
+
+  if(!ok){
+    $('dlgCounts').innerHTML = '<div><div class="k">连接状态</div><div class="v" style="color:var(--red)">未连通</div></div>';
+    $('dlgCountTime').textContent = '';
+  }
+}
+
+async function openConnModal(){
+  const dlg = $('connDialog');
+  renderConnDialogStatic();
+  dlg.showModal();
+  const seq = ++connProbeSeq;
+  $('dlgCounts').innerHTML =
+    '<div><div class="k">HUPA 队列 Patient</div><div class="v">查询中…</div></div>' +
+    '<div><div class="k">容器 Patient 总数</div><div class="v">查询中…</div></div>' +
+    '<div><div class="k">容器 Observation 总数</div><div class="v">查询中…</div></div>' +
+    '<div><div class="k">容器 MedicationAdmin 总数</div><div class="v">查询中…</div></div>';
+  $('dlgCountTime').textContent = '实时探测中…';
+  try{
+    const [hupaCnt, totalPat, totalObs, totalMa, totalMs] = await Promise.all([
+      fetchSummaryCount('Patient', 'identifier=' + encodeURIComponent(ID_SYSTEM + '|')),
+      fetchSummaryCount('Patient'),
+      fetchSummaryCount('Observation'),
+      fetchSummaryCount('MedicationAdministration'),
+      fetchSummaryCount('MedicationStatement'),
+    ]);
+    if(seq !== connProbeSeq) return;
+    $('dlgCounts').innerHTML =
+      '<div><div class="k">HUPA 队列 Patient</div><div class="v">' + esc(hupaCnt) + ' 人</div></div>' +
+      '<div><div class="k">全容器 Patient 总数</div><div class="v">' + esc(totalPat) + ' 人</div></div>' +
+      '<div><div class="k">全容器 Observation</div><div class="v">' + esc(totalObs) + ' 条</div></div>' +
+      '<div><div class="k">给药记录 / 方案汇总</div><div class="v">' + esc(totalMa) + ' / ' + esc(totalMs) + ' 条</div></div>';
+    $('dlgCountTime').textContent = '已同步（' + new Date().toLocaleTimeString('zh-CN', {hour12:false}) + '）';
+  }catch(e){
+    if(seq !== connProbeSeq) return;
+    $('dlgCounts').innerHTML =
+      '<div><div class="k">探测失败</div><div class="v" style="color:var(--red);font-size:13px">' + esc(e && e.message ? e.message : String(e)) + '</div></div>';
+    $('dlgCountTime').textContent = '未连通';
+  }
+}
+
+function applyCustomFhirBase(e){
+  e.preventDefault();
+  const raw = ($('fhirBaseInput').value || '').trim();
+  let parsed;
+  try{
+    parsed = new URL(raw);
+    if(parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('仅支持 http/https');
+  }catch{
+    $('dlgUrlMsg').textContent = '请输入合法的 http:// 或 https:// 地址。';
+    return;
+  }
+  BASE = parsed.href.replace(/\/+$/, '');
+  localStorage.setItem('fhirBase', BASE);
+  $('connDialog').close();
+  loadPatients();
+}
+
+function resetFhirBase(){
+  localStorage.removeItem('fhirBase');
+  BASE = DEFAULT_BASE;
+  $('fhirBaseInput').value = BASE;
+  $('connDialog').close();
+  loadPatients();
+}
+
+(function initConnDialog(){
+  const dlg = $('connDialog');
+  dlg.addEventListener('close', () => { dlg.returnValue = ''; });
+  if(!('closedBy' in HTMLDialogElement.prototype)){
+    const outside = (e) => {
+      const r = dlg.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    dlg.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+    dlg.addEventListener('pointerup', (e) => { if(pressedOutside && outside(e)) dlg.close(); });
+  }
+})();
 
 loadPatients();
 </script>
