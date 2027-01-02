@@ -22,7 +22,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(250,250,250,.94);backdro
 .logo .mark{width:34px;height:34px;border-radius:11px;background:var(--teal);color:#fff;
   display:flex;align-items:center;justify-content:center;font-size:17px}
 nav{display:flex;gap:6px;margin:0 auto;flex-wrap:wrap}
-nav button{padding:7px 14px;border-radius:999px;font-size:13.5px;color:var(--muted);background:none;border:0;cursor:pointer;font-family:inherit}
+nav button{padding:7px 11px;border-radius:999px;font-size:13px;color:var(--muted);background:none;border:0;cursor:pointer;font-family:inherit;white-space:nowrap}
 nav button:hover{background:var(--mint2);color:var(--teal-dark)}
 nav button.on{background:var(--mint);color:var(--teal-dark);font-weight:600}
 section.card,div.card{scroll-margin-top:84px}
@@ -80,7 +80,8 @@ input[type=search]:focus{border-color:var(--teal);background:#fff}
 .win-pills button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;color:var(--muted);font-family:inherit}
 .win-pills button.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
 .chart-box{position:relative}
-#chart{width:100%;height:300px;display:block;border-radius:12px;background:#fcfdfd}
+#chart,#agpChart,#mealChart{width:100%;height:300px;display:block;border-radius:12px;background:#fcfdfd}
+#agpChart,#mealChart{height:auto;aspect-ratio:560/280}
 .chart-tip{position:absolute;pointer-events:none;background:rgba(24,42,39,.92);color:#fff;font-size:12px;line-height:1.55;
   padding:8px 11px;border-radius:10px;max-width:270px;display:none;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 .legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);margin-top:10px;flex-wrap:wrap;align-items:center}
@@ -171,6 +172,7 @@ tbody tr:hover td{background:#fafdfc}
   <div class="logo"><span class="mark" aria-hidden="true">✚</span>HUPA-UCM T1D 工作台</div>
   <nav aria-label="页面区块">
     <button type="button" class="on" data-view="home" onclick="navTo('home')">受试者概览</button>
+    <button type="button" data-view="agp" onclick="navTo('agp')">24h AGP 与餐后</button>
     <button type="button" data-view="charts" onclick="navTo('charts')">CGM 与胰岛素分析</button>
     <button type="button" data-view="details" onclick="navTo('details')">多模态明细</button>
     <button type="button" data-view="export" onclick="navTo('export')">导出摘要</button>
@@ -252,6 +254,46 @@ tbody tr:hover td{background:#fafdfc}
       </div>
     </div>
 
+    <div class="card" id="secAgp" style="margin-top:20px">
+      <h2>24 小时折叠 AGP 图谱 &amp; 餐后 2–4h 响应对比<span class="res" id="agpTitle">选择受试者后计算</span></h2>
+      <div class="charts-grid">
+        <div class="chart-panel">
+          <h3>① 24h 动态葡萄糖图谱 AGP<span>Europe/Madrid 作息折叠 · P5 / P25 / P50 / P75 / P95</span></h3>
+          <div class="chart-box">
+            <canvas id="agpChart" width="560" height="280"></canvas>
+            <div class="chart-tip" id="agpTip"></div>
+          </div>
+          <div class="legend">
+            <span><i style="background:#2a7262"></i>中位线 P50</span>
+            <span><i class="sq" style="background:rgba(53,139,120,.28);border:1px solid #358B78"></i>IQR (P25–P75)</span>
+            <span><i class="sq" style="background:rgba(53,139,120,.12);border:1px solid #a7d7c5"></i>P5–P95 波动带</span>
+            <span><i class="sq" style="background:rgba(53,139,120,.08);border:1px dashed #358B78"></i>70–180 目标带</span>
+          </div>
+          <div class="stats" id="agpStats"></div>
+        </div>
+
+        <div class="chart-panel">
+          <div class="chart-head" style="margin-bottom:8px">
+            <h3 style="margin:0">② 餐后 2–4h 血糖响应对比<span>进餐对齐 -30m ~ +240m</span></h3>
+            <div class="win-pills" id="mealModePills" role="group" aria-label="餐后图纵轴口径">
+              <button type="button" class="on" data-mmode="abs" onclick="setMealMode('abs')">绝对血糖 (mg/dL)</button>
+              <button type="button" data-mmode="delta" onclick="setMealMode('delta')">较餐前增量 (Δ)</button>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="mealChart" width="560" height="280"></canvas>
+            <div class="chart-tip" id="mealTip"></div>
+          </div>
+          <div class="legend">
+            <span><i style="background:#6b5b95"></i>各餐中位轨迹</span>
+            <span><i class="sq" style="background:rgba(107,91,149,.18);border:1px solid #9d8ec4"></i>餐次 P25–P75 带</span>
+            <span><i class="sq" style="background:rgba(107,91,149,.10);border:1px solid #d7d0e8"></i>单餐原始轨迹</span>
+          </div>
+          <div class="stats" id="mealStats"></div>
+        </div>
+      </div>
+    </div>
+
     <div class="card" id="secCharts" style="margin-top:20px">
       <h2>CGM、胰岛素与碳水综合分析<span class="res" id="chartsTitle">选择受试者后显示</span></h2>
       <div class="charts-grid">
@@ -286,6 +328,7 @@ tbody tr:hover td{background:#fafdfc}
           <button type="button" role="tab" id="tab-bolus" aria-selected="false" onclick="selectTab('bolus')">Bolus 推注</button>
           <button type="button" role="tab" id="tab-basal" aria-selected="false" onclick="selectTab('basal')">Basal 基础率段</button>
           <button type="button" role="tab" id="tab-carbs" aria-selected="false" onclick="selectTab('carbs')">饮食碳水</button>
+          <button type="button" role="tab" id="tab-meals" aria-selected="false" onclick="selectTab('meals')">餐后响应明细</button>
         </div>
 
         <div id="panel-cgm" role="tabpanel" aria-labelledby="tab-cgm" tabindex="0">
@@ -314,6 +357,13 @@ tbody tr:hover td{background:#fafdfc}
             <table class="resp-table"><thead><tr><th>时间（Madrid）</th><th>碳水克数</th><th>原始份数 (exchanges)</th><th>编码</th></tr></thead><tbody id="tbody-carbs"></tbody></table>
           </div>
           <div class="pager" id="pager-carbs"></div>
+        </div>
+
+        <div id="panel-meals" role="tabpanel" aria-labelledby="tab-meals" hidden>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="餐后 2–4 小时血糖响应明细">
+            <table class="resp-table"><thead><tr><th>进餐时间（Madrid）</th><th>碳水 / ±30m Bolus</th><th>餐前基线</th><th>0–2h 峰值与爬坡 Δ</th><th>4h 回落</th><th>判定与备注</th></tr></thead><tbody id="tbody-meals"></tbody></table>
+          </div>
+          <div class="pager" id="pager-meals"></div>
         </div>
       </div>
 
@@ -344,8 +394,9 @@ let currentPatient = null;
 let patientSeq = 0;
 let refreshEpoch = 0;
 let currentWin = 'all';
+let mealMode = 'abs';
 let activeTab = 'cgm';
-const tabPages = {cgm:1, bolus:1, basal:1, carbs:1};
+const tabPages = {cgm:1, bolus:1, basal:1, carbs:1, meals:1};
 const patientDataCache = new Map();
 const patientInflightMap = new Map();
 const patientErrorMap = new Map();
@@ -367,6 +418,10 @@ const MADRID_HOUR_FMT = new Intl.DateTimeFormat('en-US', {
   timeZone: 'Europe/Madrid', hour: '2-digit', hour12: false,
 });
 
+const MADRID_HM_FMT = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hour12: false,
+});
+
 function esc(v){
   return String(v ?? '').replace(/[&<>"']/g, c => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -381,6 +436,166 @@ function fmtMadrid(iso){
 function madridHour(ms){
   const h = Number(MADRID_HOUR_FMT.format(new Date(ms)));
   return Number.isFinite(h) ? (h % 24) : 0;
+}
+function madridMinuteOfDay(ms){
+  const parts = MADRID_HM_FMT.formatToParts(new Date(ms));
+  let h = 0, m = 0;
+  for(const p of parts){
+    if(p.type === 'hour') h = Number(p.value);
+    else if(p.type === 'minute') m = Number(p.value);
+  }
+  return ((Number.isFinite(h) ? h % 24 : 0) * 60) + (Number.isFinite(m) ? m : 0);
+}
+function quantile(sorted, q){
+  if(!sorted.length) return null;
+  if(sorted.length === 1) return sorted[0];
+  const pos = (sorted.length - 1) * q;
+  const lo = Math.floor(pos), hi = Math.ceil(pos);
+  if(lo === hi) return sorted[lo];
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+}
+function fmtBinTime(binIdx){
+  const tot = binIdx * 30;
+  const h = String(Math.floor(tot / 60)).padStart(2, '0');
+  const m = String(tot % 60).padStart(2, '0');
+  return h + ':' + m;
+}
+function lowerBoundMs(arr, targetMs){
+  let lo = 0, hi = arr.length;
+  while(lo < hi){
+    const mid = (lo + hi) >> 1;
+    if(arr[mid].ms < targetMs) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+function nearestCgmInWindow(cgmArr, centerMs, minMs, maxMs){
+  if(!cgmArr.length) return null;
+  let i = lowerBoundMs(cgmArr, minMs);
+  let best = null, bestD = Infinity;
+  while(i < cgmArr.length && cgmArr[i].ms <= maxMs){
+    const d = Math.abs(cgmArr[i].ms - centerMs);
+    if(d < bestD){ bestD = d; best = cgmArr[i]; }
+    i++;
+  }
+  return best;
+}
+function buildAgp(statsCgm){
+  const bins = Array.from({length: 48}, (_, idx) => ({idx, midMin: idx * 30 + 15, vals: []}));
+  for(const pt of statsCgm){
+    const mod = madridMinuteOfDay(pt.ms);
+    const bi = Math.min(47, Math.floor(mod / 30));
+    bins[bi].vals.push(pt.value);
+  }
+  const summary = bins.map(b => {
+    const s = [...b.vals].sort((a,b2) => a - b2);
+    return {
+      idx: b.idx,
+      midMin: b.midMin,
+      label: fmtBinTime(b.idx) + '–' + (b.idx === 47 ? '24:00' : fmtBinTime(b.idx + 1)),
+      n: s.length,
+      p5: quantile(s, 0.05),
+      p25: quantile(s, 0.25),
+      p50: quantile(s, 0.50),
+      p75: quantile(s, 0.75),
+      p95: quantile(s, 0.95),
+    };
+  });
+  const active = summary.filter(b => b.n > 0);
+  let nightLow = null, dayPeak = null, iqrSum = 0;
+  for(const b of active){
+    iqrSum += (b.p75 - b.p25);
+    if(b.idx < 12 && (!nightLow || b.p50 < nightLow.p50)) nightLow = b;
+    if(!dayPeak || b.p50 > dayPeak.p50) dayPeak = b;
+  }
+  return {
+    bins: summary,
+    activeCount: active.length,
+    nightLow,
+    dayPeak,
+    meanIqr: active.length ? iqrSum / active.length : null,
+  };
+}
+function analyzeMeals(carbs, statsCgm, bolus){
+  const offsets = [];
+  for(let m = -30; m <= 240; m += 15) offsets.push(m);
+  const events = carbs.map((c, idx) => {
+    const t0 = c.ms;
+    const basePt = nearestCgmInWindow(statsCgm, t0, t0 - 30 * 60000, t0 + 15 * 60000);
+    const baseline = basePt ? basePt.value : null;
+
+    let i = lowerBoundMs(statsCgm, t0 + 1);
+    let peak2h = null, peakMin = null, min2h = null, min4h = null;
+    while(i < statsCgm.length && statsCgm[i].ms <= t0 + 240 * 60000){
+      const pt = statsCgm[i];
+      const dtMin = Math.round((pt.ms - t0) / 60000);
+      if(dtMin <= 120){
+        if(peak2h === null || pt.value > peak2h){ peak2h = pt.value; peakMin = dtMin; }
+        if(min2h === null || pt.value < min2h) min2h = pt.value;
+      }
+      if(min4h === null || pt.value < min4h) min4h = pt.value;
+      i++;
+    }
+    const g4Pt = nearestCgmInWindow(statsCgm, t0 + 240 * 60000, t0 + 210 * 60000, t0 + 270 * 60000);
+    const g4h = g4Pt ? g4Pt.value : null;
+    const delta2h = (baseline != null && peak2h != null) ? (peak2h - baseline) : null;
+    const hasOverlap = carbs.some((other, j) => j !== idx && other.ms > t0 && other.ms <= t0 + 240 * 60000);
+
+    let pairedBolus = 0;
+    let bi = lowerBoundMs(bolus, t0 - 30 * 60000);
+    while(bi < bolus.length && bolus[bi].ms <= t0 + 30 * 60000){
+      pairedBolus += bolus[bi].dose;
+      bi++;
+    }
+
+    const traceAbs = offsets.map(off => {
+      const pt = nearestCgmInWindow(statsCgm, t0 + off * 60000, t0 + (off - 9) * 60000, t0 + (off + 9) * 60000);
+      return pt ? pt.value : null;
+    });
+    const traceDelta = traceAbs.map(v => (v != null && baseline != null) ? (v - baseline) : null);
+
+    let status = 'missing';
+    if(min4h != null && min4h < 70) status = 'hypo';
+    else if((delta2h != null && delta2h >= 60) || (peak2h != null && peak2h > 250)) status = 'spike';
+    else if(peak2h != null && peak2h > 180) status = 'elevated';
+    else if(peak2h != null) status = 'steady';
+
+    return {
+      iso: c.iso, ms: t0, grams: c.grams, exchanges: c.exchanges,
+      pairedBolus, baseline, peak2h, peakMin, delta2h, g4h, min2h, min4h,
+      hasOverlap, status, traceAbs, traceDelta,
+    };
+  });
+
+  function summarizeTraces(key){
+    return offsets.map((off, idx) => {
+      const vals = events.map(ev => ev[key][idx]).filter(v => v != null).sort((a,b) => a - b);
+      return {
+        off, n: vals.length,
+        p25: quantile(vals, 0.25),
+        p50: quantile(vals, 0.50),
+        p75: quantile(vals, 0.75),
+      };
+    });
+  }
+
+  const evalEvents = events.filter(ev => ev.delta2h != null);
+  const deltas = evalEvents.map(ev => ev.delta2h).sort((a,b) => a - b);
+  const peaks = events.filter(ev => ev.peak2h != null).map(ev => ev.peak2h).sort((a,b) => a - b);
+  return {
+    events,
+    offsets,
+    absBins: summarizeTraces('traceAbs'),
+    deltaBins: summarizeTraces('traceDelta'),
+    stats: {
+      total: events.length,
+      evaluable: evalEvents.length,
+      medDelta2h: quantile(deltas, 0.5),
+      medPeak2h: quantile(peaks, 0.5),
+      spikeCnt: events.filter(ev => ev.peak2h != null && ev.peak2h > 180).length,
+      hypoCnt: events.filter(ev => ev.min4h != null && ev.min4h < 70).length,
+    },
+  };
 }
 function patientCodeOf(p){
   for(const i of (p.identifier || [])){
@@ -600,9 +815,13 @@ function parsePatientResources(p, obsList, maList, msList){
   const insulinSpan = spanStats([...bolus.map(x => x.ms), ...basal.flatMap(b => [b.sMs, b.eMs])]);
   const carbSpan = spanStats(carbs.map(x => x.ms));
 
+  const agp = buildAgp(statsCgm);
+  const meals = analyzeMeals(carbs, statsCgm, bolus);
+
   return {
     patient: p, code, mode, stmt,
     cgm, regularCgm, bolus, basal, carbs,
+    agp, meals,
     metrics: {
       n: cgm.length, statsN, scanCgmCount, scanOnly, mixedCadenceExcluded5m, unitSkippedCount, cgmSourceLabel,
       mean, sd, cv, gmi,
@@ -664,7 +883,7 @@ async function runWithConcurrency(items, limit, fn){
 
 function navTo(view){
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.view === view));
-  const idMap = {home:null, charts:'secCharts', details:'secDetails', export:'secExport'};
+  const idMap = {home:null, agp:'secAgp', charts:'secCharts', details:'secDetails', export:'secExport'};
   const target = idMap[view];
   if(!target){window.scrollTo({top:0,behavior:'smooth'});return;}
   const el = $(target);
@@ -672,16 +891,24 @@ function navTo(view){
   el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
 }
 
+function clearCanvasBox(canvasId, tipId){
+  const cv = $(canvasId);
+  cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+  cv.onmousemove = null;
+  cv.onmouseleave = null;
+  if(tipId) $(tipId).style.display = 'none';
+}
+
 function resetDashboardView(panelMsg){
   curModel = null;
-  const spark = $('spark');
-  spark.getContext('2d').clearRect(0, 0, spark.width, spark.height);
-  const chart = $('chart');
-  chart.getContext('2d').clearRect(0, 0, chart.width, chart.height);
-  chart.onmousemove = null;
-  chart.onmouseleave = null;
-  $('chartTip').style.display = 'none';
+  clearCanvasBox('spark');
+  clearCanvasBox('chart', 'chartTip');
+  clearCanvasBox('agpChart', 'agpTip');
+  clearCanvasBox('mealChart', 'mealTip');
   $('trendStats').innerHTML = '';
+  $('agpTitle').textContent = panelMsg;
+  $('agpStats').innerHTML = '';
+  $('mealStats').innerHTML = '';
   $('chartsTitle').textContent = panelMsg;
   $('detailTitle').textContent = '按时间倒序分页';
   for(const pid of ['panelSummary', 'chartGlucose', 'panelInsulin', 'panelCarbs', 'panelFlags']){
@@ -689,7 +916,7 @@ function resetDashboardView(panelMsg){
     el.className = 'chart-empty';
     el.textContent = panelMsg;
   }
-  for(const k of ['cgm', 'bolus', 'basal', 'carbs']){
+  for(const k of ['cgm', 'bolus', 'basal', 'carbs', 'meals']){
     $('tbody-' + k).innerHTML = '';
     $('pager-' + k).innerHTML = '';
   }
@@ -860,7 +1087,7 @@ async function selectPatient(p){
   const epoch = refreshEpoch;
   currentPatient = p;
   currentWin = 'all';
-  tabPages.cgm = tabPages.bolus = tabPages.basal = tabPages.carbs = 1;
+  tabPages.cgm = tabPages.bolus = tabPages.basal = tabPages.carbs = tabPages.meals = 1;
   document.querySelectorAll('#winPills button').forEach(b => b.classList.toggle('on', b.dataset.win === 'all'));
   resetDashboardView('正在拉取多模态资源…');
   renderPatients();
@@ -922,11 +1149,314 @@ function renderDashboard(m){
   drawMultimodalChart(m, null);
   renderTrendStats(m);
   renderProfile(m);
+  renderAgpSection(m);
   renderOverviewPanels(m);
   renderAllTables(m);
   $('exportText').value = buildSummaryText(m);
   $('copyBtn').disabled = false;
   $('dlBtn').disabled = false;
+}
+
+function drawRibbonBand(ctx, bins, xFn, yFn, hiKey, loKey, fillStyle){
+  let seg = [];
+  const flush = () => {
+    if(seg.length >= 2){
+      ctx.beginPath();
+      seg.forEach((b, i) => i ? ctx.lineTo(xFn(b), yFn(b[hiKey])) : ctx.moveTo(xFn(b), yFn(b[hiKey])));
+      for(let i = seg.length - 1; i >= 0; i--) ctx.lineTo(xFn(seg[i]), yFn(seg[i][loKey]));
+      ctx.closePath();
+      ctx.fillStyle = fillStyle;
+      ctx.fill();
+    }
+    seg = [];
+  };
+  for(const b of bins){
+    if(b[hiKey] != null && b[loKey] != null) seg.push(b);
+    else flush();
+  }
+  flush();
+}
+
+function drawCurveLine(ctx, bins, xFn, yFn, key, strokeStyle, lineWidth){
+  let seg = [];
+  const flush = () => {
+    if(seg.length === 1){
+      ctx.fillStyle = strokeStyle;
+      ctx.beginPath();
+      ctx.arc(xFn(seg[0]), yFn(seg[0][key]), Math.max(2.5, lineWidth), 0, Math.PI * 2);
+      ctx.fill();
+    }else if(seg.length >= 2){
+      ctx.beginPath();
+      seg.forEach((b, i) => i ? ctx.lineTo(xFn(b), yFn(b[key])) : ctx.moveTo(xFn(b), yFn(b[key])));
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineWidth;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+    seg = [];
+  };
+  for(const b of bins){
+    if(b[key] != null) seg.push(b);
+    else flush();
+  }
+  flush();
+}
+
+function setMealMode(mode){
+  mealMode = mode;
+  document.querySelectorAll('#mealModePills button').forEach(b => b.classList.toggle('on', b.dataset.mmode === mode));
+  if(curModel) drawMealChart(curModel, null);
+}
+
+function renderAgpSection(m){
+  const mt = m.metrics;
+  $('agpTitle').textContent = m.code + '（' + (mt.statsN ? mt.statsN + ' 条统计 CGM' : '暂无 CGM') + ' · 进餐 ' + m.carbs.length + ' 次）';
+  drawAgpChart(m, null);
+  drawMealChart(m, null);
+
+  const agp = m.agp;
+  if(!agp.activeCount){
+    $('agpStats').innerHTML =
+      '<div class="stat"><div class="sl">夜间中位低谷 (0–6h)</div><div class="sv">--</div></div>' +
+      '<div class="stat"><div class="sl">全天最高中位时段</div><div class="sv">--</div></div>' +
+      '<div class="stat"><div class="sl">平均 IQR 宽度</div><div class="sv">--</div></div>';
+  }else{
+    $('agpStats').innerHTML =
+      '<div class="stat"><div class="sl">夜间中位低谷 (0–6h)</div><div class="sv">' +
+        (agp.nightLow ? (agp.nightLow.p50.toFixed(0) + ' <small>mg/dL @ ' + fmtBinTime(agp.nightLow.idx) + '</small>') : '--') + '</div></div>' +
+      '<div class="stat"><div class="sl">全天最高中位时段</div><div class="sv">' +
+        (agp.dayPeak ? (agp.dayPeak.p50.toFixed(0) + ' <small>mg/dL @ ' + fmtBinTime(agp.dayPeak.idx) + '</small>') : '--') + '</div></div>' +
+      '<div class="stat"><div class="sl">跨天波动 IQR 均宽</div><div class="sv">' +
+        (agp.meanIqr != null ? agp.meanIqr.toFixed(1) + ' <small>mg/dL</small>' : '--') + '</div></div>';
+  }
+
+  const ms = m.meals.stats;
+  if(!ms.total || !mt.statsN){
+    $('mealStats').innerHTML =
+      '<div class="stat"><div class="sl">可评估餐次</div><div class="sv">' + ms.total + ' <small>次记录</small></div></div>' +
+      '<div class="stat"><div class="sl">餐后 2h 中位爬坡 Δ</div><div class="sv">--</div></div>' +
+      '<div class="stat"><div class="sl">餐后超标 / 低血糖</div><div class="sv">--</div></div>';
+  }else{
+    $('mealStats').innerHTML =
+      '<div class="stat"><div class="sl">可评估餐次 / 总餐次</div><div class="sv">' + ms.evaluable + ' <small>/ ' + ms.total + ' 次</small></div></div>' +
+      '<div class="stat"><div class="sl">2h 中位爬坡 Δ / 峰值</div><div class="sv">' +
+        (ms.medDelta2h != null ? ((ms.medDelta2h >= 0 ? '+' : '') + ms.medDelta2h.toFixed(0) + ' <small>mg/dL (峰 ' + ms.medPeak2h.toFixed(0) + ')</small>') : '--') + '</div></div>' +
+      '<div class="stat"><div class="sl">餐后冲高 / 低血糖</div><div class="sv">' + ms.spikeCnt + ' <small>次&gt;180 · ' + ms.hypoCnt + ' 次&lt;70</small></div></div>';
+  }
+}
+
+function drawAgpChart(m, hoverX){
+  const cv = $('agpChart'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const padL = 46, padR = 18, padT = 18, padB = 30;
+  ctx.clearRect(0, 0, W, H);
+  ctx.font = '12px sans-serif';
+  const tip = $('agpTip');
+  const agp = m.agp;
+  if(!agp.activeCount){
+    ctx.fillStyle = '#7d8b87';
+    ctx.fillText('暂无有效 CGM 数据，无法生成 24h AGP 折叠图谱', W / 2 - 140, H / 2);
+    tip.style.display = 'none';
+    cv.onmousemove = null; cv.onmouseleave = null;
+    return;
+  }
+
+  const active = agp.bins.filter(b => b.n > 0);
+  const yMin = Math.min(40, Math.floor(Math.min(...active.map(b => b.p5)) / 10) * 10 - 10);
+  const yMax = Math.max(260, Math.ceil(Math.max(...active.map(b => b.p95)) / 20) * 20 + 20);
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const X = b => padL + (b.midMin / 1440) * plotW;
+  const Y = v => padT + plotH - ((v - yMin) / Math.max(1, yMax - yMin)) * plotH;
+
+  ctx.fillStyle = 'rgba(53,139,120,.08)';
+  ctx.fillRect(padL, Y(180), plotW, Math.max(0, Y(70) - Y(180)));
+
+  ctx.lineWidth = 1;
+  for(const ref of [70, 140, 180, 250]){
+    if(ref < yMin || ref > yMax) continue;
+    const yy = Y(ref);
+    ctx.beginPath();
+    ctx.setLineDash((ref === 70 || ref === 180) ? [4,4] : []);
+    ctx.strokeStyle = (ref === 70 || ref === 180) ? 'rgba(53,139,120,.45)' : '#edf1ef';
+    ctx.moveTo(padL, yy); ctx.lineTo(W - padR, yy); ctx.stroke();
+    ctx.fillStyle = '#7d8b87';
+    ctx.fillText(String(ref), 8, yy + 4);
+  }
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#7d8b87';
+  ctx.fillText('mg/dL', 6, 12);
+
+  drawRibbonBand(ctx, agp.bins, X, Y, 'p95', 'p5', 'rgba(53,139,120,.12)');
+  drawRibbonBand(ctx, agp.bins, X, Y, 'p75', 'p25', 'rgba(53,139,120,.28)');
+  drawCurveLine(ctx, agp.bins, X, Y, 'p50', '#2a7262', 2.4);
+
+  ctx.fillStyle = '#7d8b87';
+  for(const hr of [0, 4, 8, 12, 16, 20, 24]){
+    const tx = padL + (hr / 24) * plotW;
+    const lbl = String(hr).padStart(2, '0') + ':00';
+    ctx.strokeStyle = '#edf1ef';
+    ctx.beginPath(); ctx.moveTo(tx, padT); ctx.lineTo(tx, padT + plotH); ctx.stroke();
+    const tw = ctx.measureText(lbl).width;
+    ctx.fillText(lbl, hr === 24 ? tx - tw : (hr === 0 ? tx : tx - tw / 2), H - 8);
+  }
+
+  if(hoverX != null && hoverX >= padL && hoverX <= padL + plotW){
+    const targetMin = ((hoverX - padL) / plotW) * 1440;
+    let nearest = null, bestD = Infinity;
+    for(const b of active){
+      const d = Math.abs(b.midMin - targetMin);
+      if(d < bestD){ bestD = d; nearest = b; }
+    }
+    if(nearest){
+      const nx = X(nearest), ny = Y(nearest.p50);
+      ctx.strokeStyle = 'rgba(24,42,39,.35)'; ctx.setLineDash([3,3]);
+      ctx.beginPath(); ctx.moveTo(nx, padT); ctx.lineTo(nx, padT + plotH); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#2a7262'; ctx.beginPath(); ctx.arc(nx, ny, 4.5, 0, Math.PI * 2); ctx.fill();
+      tip.innerHTML = '<div><b>Madrid ' + esc(nearest.label) + '</b>（n=' + nearest.n + '）</div>' +
+        '<div>中位 P50：<b>' + nearest.p50.toFixed(1) + '</b> mg/dL</div>' +
+        '<div>IQR P25–P75：' + nearest.p25.toFixed(0) + ' ~ ' + nearest.p75.toFixed(0) + '</div>' +
+        '<div>P5–P95：' + nearest.p5.toFixed(0) + ' ~ ' + nearest.p95.toFixed(0) + '</div>';
+      tip.style.display = 'block';
+      const rect = cv.getBoundingClientRect();
+      const cssX = nx * rect.width / W;
+      tip.style.left = (cssX > rect.width * 0.65 ? Math.max(8, cssX - 185) : cssX + 12) + 'px';
+      tip.style.top = '12px';
+    }
+  }else{
+    tip.style.display = 'none';
+  }
+
+  cv.onmousemove = e => {
+    const r = cv.getBoundingClientRect();
+    drawAgpChart(m, (e.clientX - r.left) * W / r.width);
+  };
+  cv.onmouseleave = () => drawAgpChart(m, null);
+}
+
+function drawMealChart(m, hoverX){
+  const cv = $('mealChart'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const padL = 48, padR = 18, padT = 18, padB = 30;
+  ctx.clearRect(0, 0, W, H);
+  ctx.font = '12px sans-serif';
+  const tip = $('mealTip');
+  const bins = mealMode === 'delta' ? m.meals.deltaBins : m.meals.absBins;
+  const traceKey = mealMode === 'delta' ? 'traceDelta' : 'traceAbs';
+  const active = bins.filter(b => b.n > 0);
+  if(!m.meals.events.length || !active.length){
+    ctx.fillStyle = '#7d8b87';
+    ctx.fillText('暂无对齐餐食的 CGM 数据，无法绘制餐后响应', W / 2 - 140, H / 2);
+    tip.style.display = 'none';
+    cv.onmousemove = null; cv.onmouseleave = null;
+    return;
+  }
+
+  const allVals = m.meals.events.flatMap(ev => ev[traceKey].filter(v => v != null));
+  const yMin = mealMode === 'delta'
+    ? Math.min(-30, Math.floor(Math.min(...allVals) / 10) * 10 - 10)
+    : Math.min(50, Math.floor(Math.min(...allVals) / 10) * 10 - 10);
+  const yMax = mealMode === 'delta'
+    ? Math.max(100, Math.ceil(Math.max(...allVals) / 20) * 20 + 20)
+    : Math.max(250, Math.ceil(Math.max(...allVals) / 20) * 20 + 20);
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const X = b => padL + ((b.off + 30) / 270) * plotW;
+  const Xmin = off => padL + ((off + 30) / 270) * plotW;
+  const Y = v => padT + plotH - ((v - yMin) / Math.max(1, yMax - yMin)) * plotH;
+
+  if(mealMode === 'abs'){
+    ctx.fillStyle = 'rgba(53,139,120,.08)';
+    ctx.fillRect(padL, Y(180), plotW, Math.max(0, Y(70) - Y(180)));
+  }else{
+    ctx.fillStyle = 'rgba(107,91,149,.06)';
+    ctx.fillRect(padL, Y(60), plotW, Math.max(0, Y(0) - Y(60)));
+  }
+
+  const refs = mealMode === 'delta' ? [0, 60, 120] : [70, 140, 180, 250];
+  ctx.lineWidth = 1;
+  for(const ref of refs){
+    if(ref < yMin || ref > yMax) continue;
+    const yy = Y(ref);
+    ctx.beginPath();
+    ctx.setLineDash((ref === 0 || ref === 60 || ref === 70 || ref === 180) ? [4,4] : []);
+    ctx.strokeStyle = (ref === 70 || ref === 180) ? 'rgba(53,139,120,.45)'
+      : (ref === 0 || ref === 60) ? 'rgba(107,91,149,.45)' : '#edf1ef';
+    ctx.moveTo(padL, yy); ctx.lineTo(W - padR, yy); ctx.stroke();
+    ctx.fillStyle = '#7d8b87';
+    ctx.fillText((mealMode === 'delta' && ref > 0 ? '+' : '') + ref, 8, yy + 4);
+  }
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#7d8b87';
+  ctx.fillText(mealMode === 'delta' ? 'Δ mg/dL' : 'mg/dL', 6, 12);
+
+  // Individual meal traces (faint)
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(107,91,149,.16)';
+  for(const ev of m.meals.events){
+    let started = false;
+    ctx.beginPath();
+    ev[traceKey].forEach((val, idx) => {
+      if(val == null){ started = false; return; }
+      const x = Xmin(m.meals.offsets[idx]), y = Y(val);
+      if(!started){ ctx.moveTo(x, y); started = true; }
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  drawRibbonBand(ctx, bins, X, Y, 'p75', 'p25', 'rgba(107,91,149,.18)');
+  drawCurveLine(ctx, bins, X, Y, 'p50', '#6b5b95', 2.4);
+
+  // Vertical markers at 0m (meal) & +120m (2h)
+  for(const mark of [{m:0, lbl:'0m 进餐'}, {m:120, lbl:'+120m (2h)'}, {m:240, lbl:'+240m (4h)'}]){
+    const mx = Xmin(mark.m);
+    ctx.save();
+    ctx.setLineDash([3,3]);
+    ctx.strokeStyle = mark.m === 0 ? 'rgba(107,91,149,.7)' : 'rgba(125,139,135,.4)';
+    ctx.beginPath(); ctx.moveTo(mx, padT); ctx.lineTo(mx, padT + plotH); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = mark.m === 0 ? '#6b5b95' : '#7d8b87';
+    const tw = ctx.measureText(mark.lbl).width;
+    ctx.fillText(mark.lbl, mark.m === 240 ? mx - tw : mx - tw / 2, H - 8);
+  }
+  ctx.fillStyle = '#7d8b87';
+  for(const off of [60, 180]){
+    const mx = Xmin(off);
+    const lbl = '+' + off + 'm';
+    const tw = ctx.measureText(lbl).width;
+    ctx.fillText(lbl, mx - tw / 2, H - 8);
+  }
+
+  if(hoverX != null && hoverX >= padL && hoverX <= padL + plotW){
+    const targetOff = -30 + ((hoverX - padL) / plotW) * 270;
+    let nearest = null, bestD = Infinity;
+    for(const b of active){
+      const d = Math.abs(b.off - targetOff);
+      if(d < bestD){ bestD = d; nearest = b; }
+    }
+    if(nearest){
+      const nx = X(nearest), ny = Y(nearest.p50);
+      ctx.strokeStyle = 'rgba(24,42,39,.35)'; ctx.setLineDash([3,3]);
+      ctx.beginPath(); ctx.moveTo(nx, padT); ctx.lineTo(nx, padT + plotH); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#6b5b95'; ctx.beginPath(); ctx.arc(nx, ny, 4.5, 0, Math.PI * 2); ctx.fill();
+      const sgn = v => (mealMode === 'delta' && v > 0 ? '+' : '') + v.toFixed(1);
+      tip.innerHTML = '<div><b>相对进餐 ' + (nearest.off >= 0 ? '+' : '') + nearest.off + ' 分钟</b>（n=' + nearest.n + ' 餐）</div>' +
+        '<div>中位：<b>' + sgn(nearest.p50) + '</b> ' + (mealMode === 'delta' ? 'Δ ' : '') + 'mg/dL</div>' +
+        '<div>P25–P75：' + nearest.p25.toFixed(0) + ' ~ ' + nearest.p75.toFixed(0) + '</div>';
+      tip.style.display = 'block';
+      const rect = cv.getBoundingClientRect();
+      const cssX = nx * rect.width / W;
+      tip.style.left = (cssX > rect.width * 0.65 ? Math.max(8, cssX - 185) : cssX + 12) + 'px';
+      tip.style.top = '12px';
+    }
+  }else{
+    tip.style.display = 'none';
+  }
+
+  cv.onmousemove = e => {
+    const r = cv.getBoundingClientRect();
+    drawMealChart(m, (e.clientX - r.left) * W / r.width);
+  };
+  cv.onmouseleave = () => drawMealChart(m, null);
 }
 
 function drawSpark(cgm){
@@ -1305,7 +1835,7 @@ function turnPage(kind, delta){
 
 function selectTab(kind){
   activeTab = kind;
-  const order = ['cgm', 'bolus', 'basal', 'carbs'];
+  const order = ['cgm', 'bolus', 'basal', 'carbs', 'meals'];
   for(const k of order){
     const tab = $('tab-' + k);
     const panel = $('panel-' + k);
@@ -1317,7 +1847,7 @@ function selectTab(kind){
 }
 
 $('detailTabs').addEventListener('keydown', e => {
-  const order = ['cgm', 'bolus', 'basal', 'carbs'];
+  const order = ['cgm', 'bolus', 'basal', 'carbs', 'meals'];
   const idx = order.indexOf(activeTab);
   if(idx < 0) return;
   let nextIdx = idx;
@@ -1333,11 +1863,12 @@ $('detailTabs').addEventListener('keydown', e => {
 
 function renderAllTables(m){
   $('detailTitle').textContent = m.code + '（CGM ' + m.cgm.length + ' · Bolus ' + m.bolus.length + ' · Basal ' + m.basal.length + ' 段 · 碳水 ' + m.carbs.length + '）';
-  for(const k of ['cgm', 'bolus', 'basal', 'carbs']) renderTableKind(m, k);
+  for(const k of ['cgm', 'bolus', 'basal', 'carbs', 'meals']) renderTableKind(m, k);
 }
 
 function renderTableKind(m, kind){
-  const list = [...m[kind]].reverse();
+  const srcList = kind === 'meals' ? m.meals.events : m[kind];
+  const list = [...srcList].reverse();
   const total = list.length;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   if(tabPages[kind] > pages) tabPages[kind] = pages;
@@ -1346,7 +1877,7 @@ function renderTableKind(m, kind){
   const tbody = $('tbody-' + kind);
 
   if(!slice.length){
-    tbody.innerHTML = '<tr><td colspan="5" class="empty">当前受试者暂无此模态记录</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">当前受试者暂无此模态记录</td></tr>';
     $('pager-' + kind).innerHTML = '';
     return;
   }
@@ -1385,6 +1916,27 @@ function renderTableKind(m, kind){
       '<td data-label="原始份数">' + esc(r.exchanges) + ' 份</td>' +
       '<td data-label="编码">LOINC 9059-7</td></tr>'
     ).join('');
+  }else if(kind === 'meals'){
+    const statusMap = {
+      hypo:     '<span class="tag hi">餐后低血糖 &lt;70</span>',
+      spike:    '<span class="tag hi">餐后爬坡偏高</span>',
+      elevated: '<span class="tag lo">超目标带 &gt;180</span>',
+      steady:   '<span class="tag">餐后平稳</span>',
+      missing:  '<span class="tag lo">缺 CGM 对齐</span>',
+    };
+    tbody.innerHTML = slice.map(r => {
+      const peakStr = r.peak2h != null
+        ? ('<b>' + r.peak2h.toFixed(0) + '</b> mg/dL' + (r.delta2h != null ? '（' + (r.delta2h >= 0 ? '+' : '') + r.delta2h.toFixed(0) + '，+' + r.peakMin + 'm）' : ''))
+        : '--';
+      const bolStr = r.pairedBolus > 0 ? (r.pairedBolus.toFixed(1) + ' U') : '0 U';
+      const ov = r.hasOverlap ? ' <span class="tag lo">4h内有加餐</span>' : '';
+      return '<tr><td data-label="进餐时间">' + esc(fmtMadrid(r.iso)) + '</td>' +
+        '<td data-label="碳水 / Bolus"><b>' + esc(r.grams) + ' g</b> / ' + esc(bolStr) + '</td>' +
+        '<td data-label="餐前基线">' + (r.baseline != null ? r.baseline.toFixed(0) + ' mg/dL' : '--') + '</td>' +
+        '<td data-label="0–2h 峰值与爬坡">' + peakStr + '</td>' +
+        '<td data-label="4h 回落">' + (r.g4h != null ? r.g4h.toFixed(0) + ' mg/dL' : '--') + '</td>' +
+        '<td data-label="判定与备注">' + (statusMap[r.status] || statusMap.missing) + ov + '</td></tr>';
+    }).join('');
   }
   $('pager-' + kind).innerHTML = pagerHtml(page, total, kind);
 }
@@ -1426,6 +1978,14 @@ function buildSummaryText(m){
       (mt.basalMissingDoseCount ? '（另有 ' + mt.basalMissingDoseCount + ' 段缺少 dose.value，统计不完整）' : ''),
     '- 合计胰岛素：' + mt.insulinTotal.toFixed(1) + ' U（' + insDailyStr + '）',
     '- 饮食碳水（LOINC 9059-7）：' + m.carbs.length + ' 次，总计 ' + mt.carbsTotal.toFixed(0) + ' g（' + mt.exchangesTotal.toFixed(1) + ' 份' + carbDailyStr + '）',
+    '',
+    '## 3. 24h AGP 与餐后 2–4h 响应',
+    '- 夜间中位低谷 (0–6h)：' + (m.agp.nightLow ? m.agp.nightLow.p50.toFixed(1) + ' mg/dL @ ' + fmtBinTime(m.agp.nightLow.idx) : '暂无'),
+    '- 全天最高中位时段：' + (m.agp.dayPeak ? m.agp.dayPeak.p50.toFixed(1) + ' mg/dL @ ' + fmtBinTime(m.agp.dayPeak.idx) : '暂无'),
+    '- 跨天 IQR 均宽：' + (m.agp.meanIqr != null ? m.agp.meanIqr.toFixed(1) + ' mg/dL' : '暂无'),
+    '- 餐后响应（可评估 ' + m.meals.stats.evaluable + '/' + m.meals.stats.total + ' 餐）：2h 中位爬坡 ' +
+      (m.meals.stats.medDelta2h != null ? (m.meals.stats.medDelta2h >= 0 ? '+' : '') + m.meals.stats.medDelta2h.toFixed(1) + ' mg/dL' : '暂无') +
+      '，餐后超 180 共 ' + m.meals.stats.spikeCnt + ' 餐，餐后低血糖 (<70) 共 ' + m.meals.stats.hypoCnt + ' 餐',
   ].join('\n');
 }
 
