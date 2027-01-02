@@ -17,12 +17,12 @@
 body{margin:0;font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
 /* 顶部导航 */
 header{position:sticky;top:0;z-index:20;background:rgba(250,250,250,.94);backdrop-filter:blur(8px);
-  display:flex;align-items:center;gap:16px;padding:14px 28px;border-bottom:1px solid var(--line)}
+  display:flex;align-items:center;gap:12px;padding:12px 22px;border-bottom:1px solid var(--line)}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;white-space:nowrap}
 .logo .mark{width:34px;height:34px;border-radius:11px;background:var(--teal);color:#fff;
   display:flex;align-items:center;justify-content:center;font-size:17px}
-nav{display:flex;gap:6px;margin:0 auto;flex-wrap:wrap}
-nav button{padding:7px 11px;border-radius:999px;font-size:13px;color:var(--muted);background:none;border:0;cursor:pointer;font-family:inherit;white-space:nowrap}
+nav{display:flex;gap:3px;margin:0 auto;flex-wrap:wrap}
+nav button{padding:6px 8px;border-radius:999px;font-size:12.5px;color:var(--muted);background:none;border:0;cursor:pointer;font-family:inherit;white-space:nowrap}
 nav button:hover{background:var(--mint2);color:var(--teal-dark)}
 nav button.on{background:var(--mint);color:var(--teal-dark);font-weight:600}
 section.card,div.card{scroll-margin-top:84px}
@@ -121,6 +121,36 @@ input[type=search]:focus{border-color:var(--teal);background:#fff}
 .tag.csii{background:var(--mint);color:var(--teal-dark);font-weight:600}
 .tag.mdi{background:var(--blue-soft);color:#1f4e79;font-weight:600}
 .tag.carb{background:var(--purple-bg);color:var(--purple);font-weight:600}
+.tag.risk-red{background:var(--red-bg);color:var(--red);font-weight:700;border:1px solid #f4c7c3}
+.tag.risk-amber{background:var(--amber-bg);color:var(--amber);font-weight:700;border:1px solid #f1d8a8}
+.tag.risk-green{background:var(--mint);color:var(--teal-dark);font-weight:700;border:1px solid #bfe3d3}
+/* 红黄绿随访闭环表单与审计流 */
+.risk-banner{border-radius:14px;padding:13px 15px;border:1px solid var(--line);background:#fff;margin-bottom:12px}
+.risk-banner.red{background:#fff8f7;border-color:#f4c7c3}
+.risk-banner.amber{background:#fffcf4;border-color:#f1d8a8}
+.risk-banner.green{background:#f5fbf8;border-color:#bfe3d3}
+.risk-reasons{margin:8px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.fu-form{display:flex;flex-direction:column;gap:11px}
+.fu-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fu-field{display:flex;flex-direction:column;gap:4px}
+.fu-field label{font-size:12.5px;font-weight:600;color:var(--ink)}
+.fu-field input,.fu-field select,.fu-field textarea{width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:12px;font-size:13px;font-family:inherit;background:#fff;color:var(--ink)}
+.fu-field input:focus,.fu-field select:focus,.fu-field textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
+.fu-field :is(:user-invalid,.user-invalid-fallback){border-color:var(--red);background:#fff8f7}
+.fu-err{display:none;font-size:12px;color:var(--red)}
+.fu-field :is(:user-invalid,.user-invalid-fallback) + .fu-err{display:block}
+.fu-radios{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;margin:0}
+.fu-radios legend{font-size:12px;font-weight:600;color:var(--muted);padding:0 4px}
+.fu-radio-opts{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin-top:4px}
+.fu-radio-opts label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:400}
+.audit-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;max-height:430px;overflow-y:auto}
+.audit-item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px}
+.audit-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.audit-body{color:var(--ink);line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.audit-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.audit-foot a{color:var(--teal-dark);text-decoration:none}
+.audit-foot a:hover{text-decoration:underline}
+@media(max-width:600px){.fu-row2{grid-template-columns:1fr}}
 /* 全员筛查 */
 .attn-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .attn-list li{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--bg);cursor:pointer;border:1px solid transparent;flex-wrap:wrap}
@@ -193,9 +223,10 @@ tbody tr:hover td{background:#fafdfc}
 <header>
   <div class="logo"><span class="mark" aria-hidden="true">✚</span>HUPA-UCM T1D 工作台</div>
   <nav aria-label="页面区块">
-    <button type="button" class="on" data-view="home" onclick="navTo('home')">受试者概览</button>
+    <button type="button" class="on" data-view="home" onclick="navTo('home')">概览</button>
     <button type="button" data-view="agp" onclick="navTo('agp')">24h AGP 与餐后</button>
-    <button type="button" data-view="charts" onclick="navTo('charts')">CGM 与胰岛素分析</button>
+    <button type="button" data-view="charts" onclick="navTo('charts')">综合分析</button>
+    <button type="button" data-view="followup" onclick="navTo('followup')">红黄绿随访</button>
     <button type="button" data-view="details" onclick="navTo('details')">多模态明细</button>
     <button type="button" data-view="export" onclick="navTo('export')">导出摘要</button>
   </nav>
@@ -339,6 +370,65 @@ tbody tr:hover td{background:#fafdfc}
       <div class="flags">
         <h3>⑤ 数据解读与口径提醒<span>真实科研公开数据集展示 · 非临床诊断指令</span></h3>
         <div id="panelFlags" class="chart-empty">选择受试者后显示</div>
+      </div>
+    </div>
+
+    <div class="card" id="secFollowup" style="margin-top:20px">
+      <h2>红黄绿风险分级 &amp; 随访处置闭环<span class="res" id="fuTitle">写回 FHIR Flag / Communication</span></h2>
+      <div class="charts-grid">
+        <div class="chart-panel">
+          <h3>① 当前风险评级与处置录入<span>ATTD 共识自动定级 · 人工确认留痕</span></h3>
+          <div id="fuRiskBanner" class="risk-banner">选择受试者后生成红黄绿风险分级</div>
+          <form id="followupForm" class="fu-form" novalidate aria-labelledby="fuTitle" onsubmit="submitFollowup(event)">
+            <div class="fu-row2">
+              <div class="fu-field">
+                <label for="fuActor">处置人 <span aria-hidden="true">*</span></label>
+                <input id="fuActor" name="actor" type="text" required minlength="2" maxlength="40" placeholder="如：张健管师 / 李医生" data-err="fuActorErr" />
+                <div id="fuActorErr" class="fu-err">请填写处置人姓名或工号（至少 2 个字）。</div>
+              </div>
+              <div class="fu-field">
+                <label for="fuRole">角色分工</label>
+                <select id="fuRole" name="role">
+                  <option value="健管师预审">健管师预审</option>
+                  <option value="内分泌医生">内分泌医生</option>
+                  <option value="随访护士">随访护士</option>
+                </select>
+              </div>
+            </div>
+            <div class="fu-field">
+              <label for="fuAction">随访处置动作 <span aria-hidden="true">*</span></label>
+              <select id="fuAction" name="action" required onchange="onFollowupActionChange(this.value)">
+                <option value="phone-followup">电话随访核查低血糖 / 餐后冲高原因</option>
+                <option value="lifestyle-nudge">推送饮食与监测提醒（仅趋势提示，不改药量）</option>
+                <option value="clinic-review">建议近期门诊复诊评估给药方案</option>
+                <option value="resolve-flag">核查完毕：标记当前告警已处置结案</option>
+                <option value="reopen-flag">重新开启告警继续跟踪</option>
+              </select>
+            </div>
+            <fieldset class="fu-radios">
+              <legend>目标 FHIR Flag 状态</legend>
+              <div class="fu-radio-opts">
+                <label><input type="radio" name="flagStatus" value="active" checked /> active（持续告警跟进中）</label>
+                <label><input type="radio" name="flagStatus" value="inactive" /> inactive（本轮已处置结案）</label>
+              </div>
+            </fieldset>
+            <div class="fu-field">
+              <label for="fuNote">随访核查记录与说明 <span aria-hidden="true">*</span></label>
+              <textarea id="fuNote" name="note" rows="3" required minlength="4" maxlength="600" placeholder="记录患者近期饮食/作息情况与本次随访结论（系统不自动推荐胰岛素剂量）…" data-err="fuNoteErr"></textarea>
+              <div id="fuNoteErr" class="fu-err">请填写至少 4 个字的随访说明。</div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <button type="submit" id="fuSubmitBtn" class="btn primary" disabled>保存随访记录并写回 FHIR</button>
+              <span class="note" id="fuStatus" role="status" aria-live="polite"></span>
+            </div>
+            <p class="note">安全边界：仅写回科研/随访过程留痕（<code>Flag</code> + <code>Communication</code>），不自动生成胰岛素给药剂量指令。</p>
+          </form>
+        </div>
+
+        <div class="chart-panel">
+          <h3>② 随访处置审计链<span id="auditCountRes">Communication 不可变记录</span></h3>
+          <div id="auditTimeline" class="chart-empty">选择受试者后读取 FHIR 随访留痕</div>
+        </div>
       </div>
     </div>
 
@@ -489,6 +579,12 @@ function esc(v){
   return String(v ?? '').replace(/[&<>"']/g, c => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[c]));
+}
+function fmtLocal(iso){
+  if(!iso) return '未填写';
+  const d = new Date(iso);
+  if(Number.isNaN(d.getTime())) return String(iso);
+  return d.toLocaleString('zh-CN', {year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false});
 }
 function fmtMadrid(iso){
   if(!iso) return '未填写';
@@ -742,7 +838,41 @@ function normQty(q, kind){
   return {ok:false, val:null, badUnit:true, hasUnit};
 }
 
-function parsePatientResources(p, obsList, maList, msList){
+function extractRiskAndAudit(pid, code, flagList = [], commList = []){
+  const riskFlags = flagList
+    .filter(f => belongsTo(f, pid) && hupaIdent(f) === ('flag-risk-' + code))
+    .sort((a,b) => Date.parse((b.meta && b.meta.lastUpdated) || (b.period && b.period.start) || '') - Date.parse((a.meta && a.meta.lastUpdated) || (a.period && a.period.start) || ''));
+  const riskFlag = riskFlags[0] || null;
+
+  const comms = commList
+    .filter(c => belongsTo(c, pid) && hupaIdent(c).startsWith('comm-'))
+    .map(c => {
+      const noteRaw = noteText(c);
+      let meta = {};
+      try{ meta = JSON.parse(noteRaw); }catch{}
+      const reason = (c.reasonCode && c.reasonCode[0] && c.reasonCode[0].coding && c.reasonCode[0].coding[0]) || {};
+      const payloadStr = (c.payload && c.payload[0] && c.payload[0].contentString) || '';
+      return {
+        id: c.id,
+        idVal: hupaIdent(c),
+        sent: c.sent || (c.meta && c.meta.lastUpdated) || '',
+        priority: c.priority || 'routine',
+        actionCode: meta.actionCode || reason.code || 'followup',
+        actionLabel: meta.actionLabel || reason.display || '随访处置',
+        actor: meta.actor || '未注明',
+        role: meta.role || '随访人员',
+        flagStatus: meta.flagStatus || 'active',
+        riskLevel: meta.riskLevel || (c.reasonCode && c.reasonCode[0] && c.reasonCode[0].text) || '',
+        riskLabel: meta.riskLabel || '',
+        text: payloadStr,
+      };
+    })
+    .sort((a,b) => (Date.parse(b.sent) || 0) - (Date.parse(a.sent) || 0));
+
+  return {riskFlag, comms};
+}
+
+function parsePatientResources(p, obsList, maList, msList, flagList = [], commList = []){
   const pid = p.id;
   const code = patientCodeOf(p);
   const cgm = [], carbs = [], bolus = [], basal = [];
@@ -880,25 +1010,71 @@ function parsePatientResources(p, obsList, maList, msList){
 
   const agp = buildAgp(statsCgm);
   const meals = analyzeMeals(carbs, statsCgm, bolus);
+  const {riskFlag, comms} = extractRiskAndAudit(pid, code, flagList, commList);
+
+  const metrics = {
+    n: cgm.length, statsN, scanCgmCount, scanOnly, mixedCadenceExcluded5m, unitSkippedCount, cgmSourceLabel,
+    mean, sd, cv, gmi,
+    min: statsN ? Math.min(...vals) : 0,
+    max: statsN ? Math.max(...vals) : 0,
+    veryLo, lo, inRange, hi, veryHi,
+    tbrAll, tir, tarAll,
+    bolusTotal, basalTotal, basalDerivedCount, basalMissingDoseCount,
+    insulinTotal: bolusTotal + basalTotal,
+    carbsTotal, exchangesTotal,
+    minMs: allSpan.minMs, maxMs: allSpan.maxMs, spanDays: allSpan.days || 1,
+    cgmSpanDays: cgmSpan.days, insulinSpanDays: insulinSpan.days, carbSpanDays: carbSpan.days,
+  };
+  const risk = computeRiskProfile(metrics, riskFlag, comms);
 
   return {
     patient: p, code, mode, stmt,
     cgm, regularCgm, bolus, basal, carbs,
-    agp, meals,
-    metrics: {
-      n: cgm.length, statsN, scanCgmCount, scanOnly, mixedCadenceExcluded5m, unitSkippedCount, cgmSourceLabel,
-      mean, sd, cv, gmi,
-      min: statsN ? Math.min(...vals) : 0,
-      max: statsN ? Math.max(...vals) : 0,
-      veryLo, lo, inRange, hi, veryHi,
-      tbrAll, tir, tarAll,
-      bolusTotal, basalTotal, basalDerivedCount, basalMissingDoseCount,
-      insulinTotal: bolusTotal + basalTotal,
-      carbsTotal, exchangesTotal,
-      minMs: allSpan.minMs, maxMs: allSpan.maxMs, spanDays: allSpan.days || 1,
-      cgmSpanDays: cgmSpan.days, insulinSpanDays: insulinSpan.days, carbSpanDays: carbSpan.days,
-    }
+    agp, meals, riskFlag, comms, risk,
+    metrics,
   };
+}
+
+function computeRiskProfile(mt, riskFlag, comms){
+  const reasons = [];
+  let level = 'unknown', label = '待补充 CGM', badgeCls = 'lo', priority = 3, fhirPriority = 'routine', bannerCls = 'amber';
+  if(!mt.statsN){
+    reasons.push('暂无有效 LOINC 99504-3 CGM 血糖读数');
+  }else{
+    if(mt.veryLo > 0) reasons.push('存在严重低血糖 <54 mg/dL（' + mt.veryLo + ' 条）');
+    if(mt.tbrAll >= 4.0) reasons.push('低血糖暴露偏高 TBR <70: ' + mt.tbrAll.toFixed(1) + '%（阈值 ≥4%）');
+    if(mt.veryHi >= 10) reasons.push('严重高血糖 >250 mg/dL（' + mt.veryHi + ' 条）');
+    if(mt.tarAll > 25) reasons.push('高血糖暴露偏高 TAR >180: ' + mt.tarAll.toFixed(1) + '%（阈值 >25%）');
+    if(mt.tir < 70) reasons.push('目标范围达标率未达标 TIR ' + mt.tir.toFixed(1) + '%（目标 ≥70%）');
+    if(mt.cv >= 36) reasons.push('血糖波动较大 CV ' + mt.cv.toFixed(1) + '%（阈值 ≥36%）');
+
+    const isRed = (mt.veryLo > 0) || (mt.tbrAll >= 4.0) || (mt.veryHi >= 10) || (mt.tarAll >= 50);
+    const isAmber = !isRed && ((mt.tir < 70) || (mt.tarAll > 25) || (mt.cv >= 36));
+    if(isRed){
+      level = 'red'; label = '🔴 红灯高危'; badgeCls = 'risk-red'; priority = 0; fhirPriority = 'urgent'; bannerCls = 'red';
+    }else if(isAmber){
+      level = 'amber'; label = '🟡 黄灯关注'; badgeCls = 'risk-amber'; priority = 1; fhirPriority = 'asap'; bannerCls = 'amber';
+    }else{
+      level = 'green'; label = '🟢 绿灯平稳'; badgeCls = 'risk-green'; priority = 2; fhirPriority = 'routine'; bannerCls = 'green';
+      reasons.push('TIR / TBR / TAR / CV 均满足 ATTD 共识推荐范围');
+    }
+  }
+  const latestComm = comms && comms.length ? comms[0] : null;
+  const resolved = Boolean(riskFlag && riskFlag.status === 'inactive');
+  const active = Boolean(riskFlag && riskFlag.status === 'active');
+  let wfLabel = '⏳ 待核查';
+  let wfCls = (level === 'red') ? 'hi' : (level === 'amber' ? 'lo' : '');
+  if(resolved){
+    wfLabel = '✅ 已处置结案' + (latestComm ? ' · ' + latestComm.actor : '');
+    wfCls = 'csii';
+  }else if(active || latestComm){
+    wfLabel = '🔄 跟进中' + (latestComm ? ' · ' + latestComm.actor : '');
+    wfCls = 'lo';
+  }else if(level === 'green'){
+    wfLabel = '常规随访';
+    wfCls = '';
+  }
+  return { level, label, badgeCls, priority, fhirPriority, bannerCls, reasons, resolved, active, wfLabel, wfCls, latestComm };
 }
 
 async function fetchPatientModel(p, epoch = refreshEpoch){
@@ -907,13 +1083,15 @@ async function fetchPatientModel(p, epoch = refreshEpoch){
   if(patientInflightMap.has(key)) return patientInflightMap.get(key);
   const promise = (async () => {
     const ref = 'Patient/' + p.id;
-    const [obs, ma, ms] = await Promise.all([
+    const [obs, ma, ms, flg, cm] = await Promise.all([
       searchAllHupa('Observation', {subject: ref}),
       searchAllHupa('MedicationAdministration', {subject: ref}),
       searchAllHupa('MedicationStatement', {subject: ref}),
+      searchAllHupa('Flag', {subject: ref}),
+      searchAllHupa('Communication', {subject: ref}),
     ]);
     if(epoch !== refreshEpoch) throw new Error('页面已刷新，旧请求已作废');
-    const model = parsePatientResources(p, obs, ma, ms);
+    const model = parsePatientResources(p, obs, ma, ms, flg, cm);
     patientDataCache.set(p.id, model);
     patientErrorMap.delete(p.id);
     return model;
@@ -946,7 +1124,7 @@ async function runWithConcurrency(items, limit, fn){
 
 function navTo(view){
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.view === view));
-  const idMap = {home:null, agp:'secAgp', charts:'secCharts', details:'secDetails', export:'secExport'};
+  const idMap = {home:null, agp:'secAgp', charts:'secCharts', followup:'secFollowup', details:'secDetails', export:'secExport'};
   const target = idMap[view];
   if(!target){window.scrollTo({top:0,behavior:'smooth'});return;}
   const el = $(target);
@@ -973,6 +1151,14 @@ function resetDashboardView(panelMsg){
   $('agpStats').innerHTML = '';
   $('mealStats').innerHTML = '';
   $('chartsTitle').textContent = panelMsg;
+  $('fuTitle').textContent = panelMsg;
+  $('fuRiskBanner').className = 'risk-banner';
+  $('fuRiskBanner').textContent = panelMsg;
+  $('auditCountRes').textContent = 'Communication 不可变记录';
+  $('auditTimeline').className = 'chart-empty';
+  $('auditTimeline').textContent = panelMsg;
+  $('fuSubmitBtn').disabled = true;
+  $('fuStatus').textContent = '';
   $('detailTitle').textContent = '按时间倒序分页';
   for(const pid of ['panelSummary', 'chartGlucose', 'panelInsulin', 'panelCarbs', 'panelFlags']){
     const el = $(pid);
@@ -1108,14 +1294,16 @@ function renderScreeningSummary(){
   if(!models.length && !failed.length) return;
 
   const sorted = [...models].sort((a,b) => {
-    const aHas = a.metrics.statsN > 0 ? 1 : 0;
-    const bHas = b.metrics.statsN > 0 ? 1 : 0;
-    if(aHas !== bHas) return bHas - aHas;
+    const aDone = a.risk.resolved ? 1 : 0;
+    const bDone = b.risk.resolved ? 1 : 0;
+    if(aDone !== bDone) return aDone - bDone;
+    if(a.risk.priority !== b.risk.priority) return a.risk.priority - b.risk.priority;
     return (b.metrics.tbrAll - a.metrics.tbrAll) || (a.metrics.tir - b.metrics.tir);
   });
   const okHtml = sorted.map(m => {
     const mt = m.metrics;
     const mm = modeMeta(m.mode);
+    const rk = m.risk;
     const hasCgm = mt.statsN > 0;
     const tbrHi = hasCgm && mt.tbrAll >= 4.0;
     const tirLo = hasCgm && mt.tir < 70.0;
@@ -1127,6 +1315,8 @@ function renderScreeningSummary(){
       : '<span class="tag lo">无有效 CGM 数据</span><span class="pmeta">';
     return '<li onclick="onPickPatient(\'' + esc(m.patient.id) + '\')">' +
       '<span class="who">' + esc(m.code) + '</span>' +
+      '<span class="tag ' + rk.badgeCls + '">' + esc(rk.label) + '</span>' +
+      '<span class="tag ' + rk.wfCls + '">' + esc(rk.wfLabel) + '</span>' +
       '<span class="tag ' + mm.tagCls + '">' + esc(mm.short) + '</span>' +
       metricsHtml +
       (mt.basalTotal > 0 ? 'Basal ' + mt.basalTotal.toFixed(1) + ' U' : 'Basal 0 U') +
@@ -1214,6 +1404,7 @@ function renderDashboard(m){
   renderProfile(m);
   renderAgpSection(m);
   renderOverviewPanels(m);
+  renderFollowupSection(m);
   renderAllTables(m);
   $('exportText').value = buildSummaryText(m);
   $('copyBtn').disabled = false;
@@ -2049,6 +2240,13 @@ function buildSummaryText(m){
     '- 餐后响应（可评估 ' + m.meals.stats.evaluable + '/' + m.meals.stats.total + ' 餐）：2h 中位爬坡 ' +
       (m.meals.stats.medDelta2h != null ? (m.meals.stats.medDelta2h >= 0 ? '+' : '') + m.meals.stats.medDelta2h.toFixed(1) + ' mg/dL' : '暂无') +
       '，餐后超 180 共 ' + m.meals.stats.spikeCnt + ' 餐，餐后低血糖 (<70) 共 ' + m.meals.stats.hypoCnt + ' 餐',
+    '',
+    '## 4. 风险分级与随访处置留痕（FHIR Flag / Communication）',
+    '- 当前红黄绿评级：' + m.risk.label + '（' + m.risk.wfLabel + '）',
+    '- 触发规则：' + (m.risk.reasons.join('；') || '无'),
+    ...(m.comms.length
+      ? m.comms.slice(0, 5).map(c => '- [' + fmtLocal(c.sent) + '] ' + c.actor + '（' + c.role + '）· ' + c.actionLabel + '：' + c.text.replace(/\s+/g, ' '))
+      : ['- 暂无已写回 FHIR 的随访处置记录。']),
   ].join('\n');
 }
 
@@ -2178,7 +2376,216 @@ function applyCustomFhirBase(e){
   BASE = parsed.href.replace(/\/+$/, '');
   localStorage.setItem('fhirBase', BASE);
   $('connDialog').close();
-  loadPatients();
+  (function initFollowupForm(){
+  const form = $('followupForm');
+  const savedActor = localStorage.getItem('hupaActorName') || '';
+  const savedRole = localStorage.getItem('hupaActorRole') || '';
+  if(savedActor) $('fuActor').value = savedActor;
+  if(savedRole && Array.from($('fuRole').options).some(o => o.value === savedRole)) $('fuRole').value = savedRole;
+
+  form.querySelectorAll('input[type="text"], textarea, select').forEach(el => {
+    el.setAttribute('aria-invalid', 'false');
+    el.addEventListener('blur', () => syncFieldAria(el));
+    el.addEventListener('input', () => {
+      el.setCustomValidity('');
+      if(el.getAttribute('aria-invalid') === 'true') syncFieldAria(el);
+    });
+  });
+})();
+
+function syncFieldAria(el){
+  if(!el || !el.checkValidity) return true;
+  const ok = el.validity.valid;
+  el.classList.toggle('user-invalid-fallback', !ok);
+  el.setAttribute('aria-invalid', ok ? 'false' : 'true');
+  const errId = el.dataset.err;
+  if(errId){
+    if(ok) el.removeAttribute('aria-describedby');
+    else el.setAttribute('aria-describedby', errId);
+  }
+  return ok;
+}
+
+function onFollowupActionChange(actionCode){
+  const target = (actionCode === 'resolve-flag') ? 'inactive' : 'active';
+  const radio = $('followupForm').querySelector('input[name="flagStatus"][value="' + target + '"]');
+  if(radio) radio.checked = true;
+}
+
+function renderFollowupSection(m){
+  const rk = m.risk;
+  $('fuTitle').textContent = m.code + ' · ' + rk.wfLabel;
+  $('fuRiskBanner').className = 'risk-banner ' + rk.bannerCls;
+  const flagLink = m.riskFlag && m.riskFlag.id
+    ? '<a href="' + esc(safeFhirUrl('/Flag/' + encodeURIComponent(m.riskFlag.id))) + '" target="_blank" rel="noopener noreferrer" style="color:var(--teal-dark)">Flag/' + esc(m.riskFlag.id) + ' (' + esc(m.riskFlag.status) + ') ↗</a>'
+    : '尚未写入 FHIR Flag';
+  $('fuRiskBanner').innerHTML =
+    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+      '<span class="tag ' + rk.badgeCls + '">' + esc(rk.label) + '</span>' +
+      '<span class="tag ' + rk.wfCls + '">' + esc(rk.wfLabel) + '</span>' +
+      '<span class="pmeta">' + flagLink + '</span>' +
+    '</div>' +
+    '<ul class="risk-reasons">' + rk.reasons.map(r => '<li>' + esc(r) + '</li>').join('') + '</ul>';
+
+  $('fuSubmitBtn').disabled = false;
+  $('fuStatus').textContent = '';
+
+  const tl = $('auditTimeline');
+  $('auditCountRes').textContent = '共 ' + m.comms.length + ' 条 FHIR Communication';
+  if(!m.comms.length){
+    tl.className = 'chart-empty';
+    tl.textContent = '当前受试者尚无随访写回记录；在左侧提交后将持久化至 HAPI FHIR。';
+    return;
+  }
+  tl.className = '';
+  tl.innerHTML = '<ul class="audit-list">' + m.comms.map(c => {
+    const rCls = c.riskLevel === 'red' ? 'risk-red' : (c.riskLevel === 'amber' ? 'risk-amber' : (c.riskLevel === 'green' ? 'risk-green' : 'lo'));
+    const fTag = c.flagStatus === 'inactive' ? '<span class="tag csii">Flag → inactive (结案)</span>' : '<span class="tag lo">Flag → active (跟进)</span>';
+    return '<li class="audit-item">' +
+      '<div class="audit-head">' +
+        '<b>' + esc(c.actor) + '</b>' +
+        '<span class="tag">' + esc(c.role) + '</span>' +
+        '<span class="tag ' + rCls + '">' + esc(c.actionLabel) + '</span>' +
+        fTag +
+      '</div>' +
+      '<div class="audit-body">' + esc(c.text) + '</div>' +
+      '<div class="audit-foot">' +
+        '<span>' + esc(fmtLocal(c.sent)) + '（本机时间）</span>' +
+        '<a href="' + esc(safeFhirUrl('/Communication/' + encodeURIComponent(c.id))) + '" target="_blank" rel="noopener noreferrer">Communication/' + esc(c.id) + ' ↗</a>' +
+      '</div>' +
+    '</li>';
+  }).join('') + '</ul>';
+}
+
+async function fhirWriteJson(method, url, body){
+  const signal = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(15000) : undefined;
+  const r = await fetch(url, {
+    method,
+    headers: {'Content-Type': 'application/fhir+json', Accept: 'application/fhir+json'},
+    body: JSON.stringify(body),
+    signal,
+  });
+  if(!r.ok){
+    const txt = await r.text().catch(() => '');
+    throw new Error('HTTP ' + r.status + (txt ? ': ' + txt.slice(0, 120) : ''));
+  }
+  return await r.json();
+}
+
+async function submitFollowup(e){
+  e.preventDefault();
+  if(!curModel) return;
+  const form = $('followupForm');
+  const fields = ['fuActor', 'fuNote'].map(id => $(id));
+  let firstBad = null;
+  for(const el of fields){
+    el.value = el.value.trim();
+    if(!syncFieldAria(el) && !firstBad) firstBad = el;
+  }
+  if(firstBad){
+    firstBad.focus();
+    $('fuStatus').textContent = '请先补全红色提示的必填项。';
+    $('fuStatus').style.color = 'var(--red)';
+    return;
+  }
+
+  const m = curModel;
+  const pid = m.patient.id;
+  const seq = patientSeq;
+  const epoch = refreshEpoch;
+  const actor = $('fuActor').value.trim();
+  const role = $('fuRole').value;
+  const actionSel = $('fuAction');
+  const actionCode = actionSel.value;
+  const actionLabel = actionSel.options[actionSel.selectedIndex].text;
+  const targetFlagStatus = form.querySelector('input[name="flagStatus"]:checked').value;
+  const note = $('fuNote').value.trim();
+
+  localStorage.setItem('hupaActorName', actor);
+  localStorage.setItem('hupaActorRole', role);
+
+  const btn = $('fuSubmitBtn');
+  btn.disabled = true;
+  $('fuStatus').style.color = 'var(--muted)';
+  $('fuStatus').textContent = '正在写入 HAPI FHIR Flag 与 Communication…';
+
+  try{
+    const nowIso = new Date().toISOString();
+    const flagIdent = 'flag-risk-' + m.code;
+    const existingFlagId = m.riskFlag && m.riskFlag.id;
+    const periodStart = (m.riskFlag && m.riskFlag.period && m.riskFlag.period.start) || nowIso;
+    const flagBody = {
+      resourceType: 'Flag',
+      ...(existingFlagId ? {id: existingFlagId} : {}),
+      identifier: [{system: ID_SYSTEM, value: flagIdent}],
+      status: targetFlagStatus,
+      category: [{coding: [{system: 'http://terminology.hl7.org/CodeSystem/flag-category', code: 'clinical', display: 'Clinical'}]}],
+      code: {
+        coding: [{system: 'urn:hupa-ucm:fhir:risk-level', code: m.risk.level, display: m.risk.label}],
+        text: '[' + m.risk.label + '] ' + (m.risk.reasons.join('；') || '常规随访') + '（' + actionLabel + ' · ' + actor + '）',
+      },
+      subject: {reference: 'Patient/' + pid},
+      period: targetFlagStatus === 'inactive' ? {start: periodStart, end: nowIso} : {start: periodStart},
+    };
+    const savedFlag = existingFlagId
+      ? await fhirWriteJson('PUT', safeFhirUrl('/Flag/' + encodeURIComponent(existingFlagId)), flagBody)
+      : await fhirWriteJson('POST', safeFhirUrl('/Flag'), flagBody);
+
+    const commIdent = 'comm-' + m.code + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+    const commBody = {
+      resourceType: 'Communication',
+      identifier: [{system: ID_SYSTEM, value: commIdent}],
+      status: 'completed',
+      category: [{coding: [{system: 'urn:hupa-ucm:fhir:followup-audit', code: 'followup-audit', display: 'Follow-up Audit'}]}],
+      priority: m.risk.fhirPriority,
+      subject: {reference: 'Patient/' + pid},
+      sent: nowIso,
+      reasonCode: [{coding: [{system: 'urn:hupa-ucm:fhir:action', code: actionCode, display: actionLabel}], text: m.risk.level}],
+      payload: [{contentString: note}],
+      note: [{text: JSON.stringify({actor, role, actionCode, actionLabel, flagStatus: targetFlagStatus, riskLevel: m.risk.level, riskLabel: m.risk.label})}],
+    };
+    const savedComm = await fhirWriteJson('POST', safeFhirUrl('/Communication'), commBody);
+
+    const [freshFlags, freshComms] = await Promise.all([
+      searchAllHupa('Flag', {subject: 'Patient/' + pid}),
+      searchAllHupa('Communication', {subject: 'Patient/' + pid}),
+    ]);
+    if(epoch !== refreshEpoch) return;
+
+    const {riskFlag, comms} = extractRiskAndAudit(pid, m.code, freshFlags, freshComms);
+    m.riskFlag = riskFlag;
+    m.comms = comms;
+    m.risk = computeRiskProfile(m.metrics, riskFlag, comms);
+    patientDataCache.set(pid, m);
+    if(isCurrent(seq, pid)){
+      renderFollowupSection(m);
+      $('exportText').value = buildSummaryText(m);
+    }
+    renderScreeningSummary();
+    renderPatients();
+    form.reset();
+    $('fuActor').value = actor;
+    $('fuRole').value = role;
+    $('fuAction').value = actionCode;
+    const savedRadio = form.querySelector('input[name="flagStatus"][value="' + targetFlagStatus + '"]');
+    if(savedRadio) savedRadio.checked = true;
+    ['fuActor', 'fuNote'].forEach(id => {
+      const el = $(id);
+      el.classList.remove('user-invalid-fallback');
+      el.setAttribute('aria-invalid', 'false');
+      el.removeAttribute('aria-describedby');
+    });
+    $('fuStatus').style.color = 'var(--teal-dark)';
+    $('fuStatus').textContent = '已写回 FHIR：Flag/' + savedFlag.id + ' · Communication/' + savedComm.id;
+  }catch(err){
+    $('fuStatus').style.color = 'var(--red)';
+    $('fuStatus').textContent = '写回失败：' + (err && err.message ? err.message : String(err));
+  }finally{
+    if(curModel) btn.disabled = false;
+  }
+}
+
+loadPatients();
 }
 
 function resetFhirBase(){
@@ -2186,7 +2593,216 @@ function resetFhirBase(){
   BASE = DEFAULT_BASE;
   $('fhirBaseInput').value = BASE;
   $('connDialog').close();
-  loadPatients();
+  (function initFollowupForm(){
+  const form = $('followupForm');
+  const savedActor = localStorage.getItem('hupaActorName') || '';
+  const savedRole = localStorage.getItem('hupaActorRole') || '';
+  if(savedActor) $('fuActor').value = savedActor;
+  if(savedRole && Array.from($('fuRole').options).some(o => o.value === savedRole)) $('fuRole').value = savedRole;
+
+  form.querySelectorAll('input[type="text"], textarea, select').forEach(el => {
+    el.setAttribute('aria-invalid', 'false');
+    el.addEventListener('blur', () => syncFieldAria(el));
+    el.addEventListener('input', () => {
+      el.setCustomValidity('');
+      if(el.getAttribute('aria-invalid') === 'true') syncFieldAria(el);
+    });
+  });
+})();
+
+function syncFieldAria(el){
+  if(!el || !el.checkValidity) return true;
+  const ok = el.validity.valid;
+  el.classList.toggle('user-invalid-fallback', !ok);
+  el.setAttribute('aria-invalid', ok ? 'false' : 'true');
+  const errId = el.dataset.err;
+  if(errId){
+    if(ok) el.removeAttribute('aria-describedby');
+    else el.setAttribute('aria-describedby', errId);
+  }
+  return ok;
+}
+
+function onFollowupActionChange(actionCode){
+  const target = (actionCode === 'resolve-flag') ? 'inactive' : 'active';
+  const radio = $('followupForm').querySelector('input[name="flagStatus"][value="' + target + '"]');
+  if(radio) radio.checked = true;
+}
+
+function renderFollowupSection(m){
+  const rk = m.risk;
+  $('fuTitle').textContent = m.code + ' · ' + rk.wfLabel;
+  $('fuRiskBanner').className = 'risk-banner ' + rk.bannerCls;
+  const flagLink = m.riskFlag && m.riskFlag.id
+    ? '<a href="' + esc(safeFhirUrl('/Flag/' + encodeURIComponent(m.riskFlag.id))) + '" target="_blank" rel="noopener noreferrer" style="color:var(--teal-dark)">Flag/' + esc(m.riskFlag.id) + ' (' + esc(m.riskFlag.status) + ') ↗</a>'
+    : '尚未写入 FHIR Flag';
+  $('fuRiskBanner').innerHTML =
+    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+      '<span class="tag ' + rk.badgeCls + '">' + esc(rk.label) + '</span>' +
+      '<span class="tag ' + rk.wfCls + '">' + esc(rk.wfLabel) + '</span>' +
+      '<span class="pmeta">' + flagLink + '</span>' +
+    '</div>' +
+    '<ul class="risk-reasons">' + rk.reasons.map(r => '<li>' + esc(r) + '</li>').join('') + '</ul>';
+
+  $('fuSubmitBtn').disabled = false;
+  $('fuStatus').textContent = '';
+
+  const tl = $('auditTimeline');
+  $('auditCountRes').textContent = '共 ' + m.comms.length + ' 条 FHIR Communication';
+  if(!m.comms.length){
+    tl.className = 'chart-empty';
+    tl.textContent = '当前受试者尚无随访写回记录；在左侧提交后将持久化至 HAPI FHIR。';
+    return;
+  }
+  tl.className = '';
+  tl.innerHTML = '<ul class="audit-list">' + m.comms.map(c => {
+    const rCls = c.riskLevel === 'red' ? 'risk-red' : (c.riskLevel === 'amber' ? 'risk-amber' : (c.riskLevel === 'green' ? 'risk-green' : 'lo'));
+    const fTag = c.flagStatus === 'inactive' ? '<span class="tag csii">Flag → inactive (结案)</span>' : '<span class="tag lo">Flag → active (跟进)</span>';
+    return '<li class="audit-item">' +
+      '<div class="audit-head">' +
+        '<b>' + esc(c.actor) + '</b>' +
+        '<span class="tag">' + esc(c.role) + '</span>' +
+        '<span class="tag ' + rCls + '">' + esc(c.actionLabel) + '</span>' +
+        fTag +
+      '</div>' +
+      '<div class="audit-body">' + esc(c.text) + '</div>' +
+      '<div class="audit-foot">' +
+        '<span>' + esc(fmtLocal(c.sent)) + '（本机时间）</span>' +
+        '<a href="' + esc(safeFhirUrl('/Communication/' + encodeURIComponent(c.id))) + '" target="_blank" rel="noopener noreferrer">Communication/' + esc(c.id) + ' ↗</a>' +
+      '</div>' +
+    '</li>';
+  }).join('') + '</ul>';
+}
+
+async function fhirWriteJson(method, url, body){
+  const signal = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(15000) : undefined;
+  const r = await fetch(url, {
+    method,
+    headers: {'Content-Type': 'application/fhir+json', Accept: 'application/fhir+json'},
+    body: JSON.stringify(body),
+    signal,
+  });
+  if(!r.ok){
+    const txt = await r.text().catch(() => '');
+    throw new Error('HTTP ' + r.status + (txt ? ': ' + txt.slice(0, 120) : ''));
+  }
+  return await r.json();
+}
+
+async function submitFollowup(e){
+  e.preventDefault();
+  if(!curModel) return;
+  const form = $('followupForm');
+  const fields = ['fuActor', 'fuNote'].map(id => $(id));
+  let firstBad = null;
+  for(const el of fields){
+    el.value = el.value.trim();
+    if(!syncFieldAria(el) && !firstBad) firstBad = el;
+  }
+  if(firstBad){
+    firstBad.focus();
+    $('fuStatus').textContent = '请先补全红色提示的必填项。';
+    $('fuStatus').style.color = 'var(--red)';
+    return;
+  }
+
+  const m = curModel;
+  const pid = m.patient.id;
+  const seq = patientSeq;
+  const epoch = refreshEpoch;
+  const actor = $('fuActor').value.trim();
+  const role = $('fuRole').value;
+  const actionSel = $('fuAction');
+  const actionCode = actionSel.value;
+  const actionLabel = actionSel.options[actionSel.selectedIndex].text;
+  const targetFlagStatus = form.querySelector('input[name="flagStatus"]:checked').value;
+  const note = $('fuNote').value.trim();
+
+  localStorage.setItem('hupaActorName', actor);
+  localStorage.setItem('hupaActorRole', role);
+
+  const btn = $('fuSubmitBtn');
+  btn.disabled = true;
+  $('fuStatus').style.color = 'var(--muted)';
+  $('fuStatus').textContent = '正在写入 HAPI FHIR Flag 与 Communication…';
+
+  try{
+    const nowIso = new Date().toISOString();
+    const flagIdent = 'flag-risk-' + m.code;
+    const existingFlagId = m.riskFlag && m.riskFlag.id;
+    const periodStart = (m.riskFlag && m.riskFlag.period && m.riskFlag.period.start) || nowIso;
+    const flagBody = {
+      resourceType: 'Flag',
+      ...(existingFlagId ? {id: existingFlagId} : {}),
+      identifier: [{system: ID_SYSTEM, value: flagIdent}],
+      status: targetFlagStatus,
+      category: [{coding: [{system: 'http://terminology.hl7.org/CodeSystem/flag-category', code: 'clinical', display: 'Clinical'}]}],
+      code: {
+        coding: [{system: 'urn:hupa-ucm:fhir:risk-level', code: m.risk.level, display: m.risk.label}],
+        text: '[' + m.risk.label + '] ' + (m.risk.reasons.join('；') || '常规随访') + '（' + actionLabel + ' · ' + actor + '）',
+      },
+      subject: {reference: 'Patient/' + pid},
+      period: targetFlagStatus === 'inactive' ? {start: periodStart, end: nowIso} : {start: periodStart},
+    };
+    const savedFlag = existingFlagId
+      ? await fhirWriteJson('PUT', safeFhirUrl('/Flag/' + encodeURIComponent(existingFlagId)), flagBody)
+      : await fhirWriteJson('POST', safeFhirUrl('/Flag'), flagBody);
+
+    const commIdent = 'comm-' + m.code + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+    const commBody = {
+      resourceType: 'Communication',
+      identifier: [{system: ID_SYSTEM, value: commIdent}],
+      status: 'completed',
+      category: [{coding: [{system: 'urn:hupa-ucm:fhir:followup-audit', code: 'followup-audit', display: 'Follow-up Audit'}]}],
+      priority: m.risk.fhirPriority,
+      subject: {reference: 'Patient/' + pid},
+      sent: nowIso,
+      reasonCode: [{coding: [{system: 'urn:hupa-ucm:fhir:action', code: actionCode, display: actionLabel}], text: m.risk.level}],
+      payload: [{contentString: note}],
+      note: [{text: JSON.stringify({actor, role, actionCode, actionLabel, flagStatus: targetFlagStatus, riskLevel: m.risk.level, riskLabel: m.risk.label})}],
+    };
+    const savedComm = await fhirWriteJson('POST', safeFhirUrl('/Communication'), commBody);
+
+    const [freshFlags, freshComms] = await Promise.all([
+      searchAllHupa('Flag', {subject: 'Patient/' + pid}),
+      searchAllHupa('Communication', {subject: 'Patient/' + pid}),
+    ]);
+    if(epoch !== refreshEpoch) return;
+
+    const {riskFlag, comms} = extractRiskAndAudit(pid, m.code, freshFlags, freshComms);
+    m.riskFlag = riskFlag;
+    m.comms = comms;
+    m.risk = computeRiskProfile(m.metrics, riskFlag, comms);
+    patientDataCache.set(pid, m);
+    if(isCurrent(seq, pid)){
+      renderFollowupSection(m);
+      $('exportText').value = buildSummaryText(m);
+    }
+    renderScreeningSummary();
+    renderPatients();
+    form.reset();
+    $('fuActor').value = actor;
+    $('fuRole').value = role;
+    $('fuAction').value = actionCode;
+    const savedRadio = form.querySelector('input[name="flagStatus"][value="' + targetFlagStatus + '"]');
+    if(savedRadio) savedRadio.checked = true;
+    ['fuActor', 'fuNote'].forEach(id => {
+      const el = $(id);
+      el.classList.remove('user-invalid-fallback');
+      el.setAttribute('aria-invalid', 'false');
+      el.removeAttribute('aria-describedby');
+    });
+    $('fuStatus').style.color = 'var(--teal-dark)';
+    $('fuStatus').textContent = '已写回 FHIR：Flag/' + savedFlag.id + ' · Communication/' + savedComm.id;
+  }catch(err){
+    $('fuStatus').style.color = 'var(--red)';
+    $('fuStatus').textContent = '写回失败：' + (err && err.message ? err.message : String(err));
+  }finally{
+    if(curModel) btn.disabled = false;
+  }
+}
+
+loadPatients();
 }
 
 (function initConnDialog(){
@@ -2202,6 +2818,215 @@ function resetFhirBase(){
     dlg.addEventListener('pointerup', (e) => { if(pressedOutside && outside(e)) dlg.close(); });
   }
 })();
+
+(function initFollowupForm(){
+  const form = $('followupForm');
+  const savedActor = localStorage.getItem('hupaActorName') || '';
+  const savedRole = localStorage.getItem('hupaActorRole') || '';
+  if(savedActor) $('fuActor').value = savedActor;
+  if(savedRole && Array.from($('fuRole').options).some(o => o.value === savedRole)) $('fuRole').value = savedRole;
+
+  form.querySelectorAll('input[type="text"], textarea, select').forEach(el => {
+    el.setAttribute('aria-invalid', 'false');
+    el.addEventListener('blur', () => syncFieldAria(el));
+    el.addEventListener('input', () => {
+      el.setCustomValidity('');
+      if(el.getAttribute('aria-invalid') === 'true') syncFieldAria(el);
+    });
+  });
+})();
+
+function syncFieldAria(el){
+  if(!el || !el.checkValidity) return true;
+  const ok = el.validity.valid;
+  el.classList.toggle('user-invalid-fallback', !ok);
+  el.setAttribute('aria-invalid', ok ? 'false' : 'true');
+  const errId = el.dataset.err;
+  if(errId){
+    if(ok) el.removeAttribute('aria-describedby');
+    else el.setAttribute('aria-describedby', errId);
+  }
+  return ok;
+}
+
+function onFollowupActionChange(actionCode){
+  const target = (actionCode === 'resolve-flag') ? 'inactive' : 'active';
+  const radio = $('followupForm').querySelector('input[name="flagStatus"][value="' + target + '"]');
+  if(radio) radio.checked = true;
+}
+
+function renderFollowupSection(m){
+  const rk = m.risk;
+  $('fuTitle').textContent = m.code + ' · ' + rk.wfLabel;
+  $('fuRiskBanner').className = 'risk-banner ' + rk.bannerCls;
+  const flagLink = m.riskFlag && m.riskFlag.id
+    ? '<a href="' + esc(safeFhirUrl('/Flag/' + encodeURIComponent(m.riskFlag.id))) + '" target="_blank" rel="noopener noreferrer" style="color:var(--teal-dark)">Flag/' + esc(m.riskFlag.id) + ' (' + esc(m.riskFlag.status) + ') ↗</a>'
+    : '尚未写入 FHIR Flag';
+  $('fuRiskBanner').innerHTML =
+    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+      '<span class="tag ' + rk.badgeCls + '">' + esc(rk.label) + '</span>' +
+      '<span class="tag ' + rk.wfCls + '">' + esc(rk.wfLabel) + '</span>' +
+      '<span class="pmeta">' + flagLink + '</span>' +
+    '</div>' +
+    '<ul class="risk-reasons">' + rk.reasons.map(r => '<li>' + esc(r) + '</li>').join('') + '</ul>';
+
+  $('fuSubmitBtn').disabled = false;
+  $('fuStatus').textContent = '';
+
+  const tl = $('auditTimeline');
+  $('auditCountRes').textContent = '共 ' + m.comms.length + ' 条 FHIR Communication';
+  if(!m.comms.length){
+    tl.className = 'chart-empty';
+    tl.textContent = '当前受试者尚无随访写回记录；在左侧提交后将持久化至 HAPI FHIR。';
+    return;
+  }
+  tl.className = '';
+  tl.innerHTML = '<ul class="audit-list">' + m.comms.map(c => {
+    const rCls = c.riskLevel === 'red' ? 'risk-red' : (c.riskLevel === 'amber' ? 'risk-amber' : (c.riskLevel === 'green' ? 'risk-green' : 'lo'));
+    const fTag = c.flagStatus === 'inactive' ? '<span class="tag csii">Flag → inactive (结案)</span>' : '<span class="tag lo">Flag → active (跟进)</span>';
+    return '<li class="audit-item">' +
+      '<div class="audit-head">' +
+        '<b>' + esc(c.actor) + '</b>' +
+        '<span class="tag">' + esc(c.role) + '</span>' +
+        '<span class="tag ' + rCls + '">' + esc(c.actionLabel) + '</span>' +
+        fTag +
+      '</div>' +
+      '<div class="audit-body">' + esc(c.text) + '</div>' +
+      '<div class="audit-foot">' +
+        '<span>' + esc(fmtLocal(c.sent)) + '（本机时间）</span>' +
+        '<a href="' + esc(safeFhirUrl('/Communication/' + encodeURIComponent(c.id))) + '" target="_blank" rel="noopener noreferrer">Communication/' + esc(c.id) + ' ↗</a>' +
+      '</div>' +
+    '</li>';
+  }).join('') + '</ul>';
+}
+
+async function fhirWriteJson(method, url, body){
+  const signal = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(15000) : undefined;
+  const r = await fetch(url, {
+    method,
+    headers: {'Content-Type': 'application/fhir+json', Accept: 'application/fhir+json'},
+    body: JSON.stringify(body),
+    signal,
+  });
+  if(!r.ok){
+    const txt = await r.text().catch(() => '');
+    throw new Error('HTTP ' + r.status + (txt ? ': ' + txt.slice(0, 120) : ''));
+  }
+  return await r.json();
+}
+
+async function submitFollowup(e){
+  e.preventDefault();
+  if(!curModel) return;
+  const form = $('followupForm');
+  const fields = ['fuActor', 'fuNote'].map(id => $(id));
+  let firstBad = null;
+  for(const el of fields){
+    el.value = el.value.trim();
+    if(!syncFieldAria(el) && !firstBad) firstBad = el;
+  }
+  if(firstBad){
+    firstBad.focus();
+    $('fuStatus').textContent = '请先补全红色提示的必填项。';
+    $('fuStatus').style.color = 'var(--red)';
+    return;
+  }
+
+  const m = curModel;
+  const pid = m.patient.id;
+  const seq = patientSeq;
+  const epoch = refreshEpoch;
+  const actor = $('fuActor').value.trim();
+  const role = $('fuRole').value;
+  const actionSel = $('fuAction');
+  const actionCode = actionSel.value;
+  const actionLabel = actionSel.options[actionSel.selectedIndex].text;
+  const targetFlagStatus = form.querySelector('input[name="flagStatus"]:checked').value;
+  const note = $('fuNote').value.trim();
+
+  localStorage.setItem('hupaActorName', actor);
+  localStorage.setItem('hupaActorRole', role);
+
+  const btn = $('fuSubmitBtn');
+  btn.disabled = true;
+  $('fuStatus').style.color = 'var(--muted)';
+  $('fuStatus').textContent = '正在写入 HAPI FHIR Flag 与 Communication…';
+
+  try{
+    const nowIso = new Date().toISOString();
+    const flagIdent = 'flag-risk-' + m.code;
+    const existingFlagId = m.riskFlag && m.riskFlag.id;
+    const periodStart = (m.riskFlag && m.riskFlag.period && m.riskFlag.period.start) || nowIso;
+    const flagBody = {
+      resourceType: 'Flag',
+      ...(existingFlagId ? {id: existingFlagId} : {}),
+      identifier: [{system: ID_SYSTEM, value: flagIdent}],
+      status: targetFlagStatus,
+      category: [{coding: [{system: 'http://terminology.hl7.org/CodeSystem/flag-category', code: 'clinical', display: 'Clinical'}]}],
+      code: {
+        coding: [{system: 'urn:hupa-ucm:fhir:risk-level', code: m.risk.level, display: m.risk.label}],
+        text: '[' + m.risk.label + '] ' + (m.risk.reasons.join('；') || '常规随访') + '（' + actionLabel + ' · ' + actor + '）',
+      },
+      subject: {reference: 'Patient/' + pid},
+      period: targetFlagStatus === 'inactive' ? {start: periodStart, end: nowIso} : {start: periodStart},
+    };
+    const savedFlag = existingFlagId
+      ? await fhirWriteJson('PUT', safeFhirUrl('/Flag/' + encodeURIComponent(existingFlagId)), flagBody)
+      : await fhirWriteJson('POST', safeFhirUrl('/Flag'), flagBody);
+
+    const commIdent = 'comm-' + m.code + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+    const commBody = {
+      resourceType: 'Communication',
+      identifier: [{system: ID_SYSTEM, value: commIdent}],
+      status: 'completed',
+      category: [{coding: [{system: 'urn:hupa-ucm:fhir:followup-audit', code: 'followup-audit', display: 'Follow-up Audit'}]}],
+      priority: m.risk.fhirPriority,
+      subject: {reference: 'Patient/' + pid},
+      sent: nowIso,
+      reasonCode: [{coding: [{system: 'urn:hupa-ucm:fhir:action', code: actionCode, display: actionLabel}], text: m.risk.level}],
+      payload: [{contentString: note}],
+      note: [{text: JSON.stringify({actor, role, actionCode, actionLabel, flagStatus: targetFlagStatus, riskLevel: m.risk.level, riskLabel: m.risk.label})}],
+    };
+    const savedComm = await fhirWriteJson('POST', safeFhirUrl('/Communication'), commBody);
+
+    const [freshFlags, freshComms] = await Promise.all([
+      searchAllHupa('Flag', {subject: 'Patient/' + pid}),
+      searchAllHupa('Communication', {subject: 'Patient/' + pid}),
+    ]);
+    if(epoch !== refreshEpoch) return;
+
+    const {riskFlag, comms} = extractRiskAndAudit(pid, m.code, freshFlags, freshComms);
+    m.riskFlag = riskFlag;
+    m.comms = comms;
+    m.risk = computeRiskProfile(m.metrics, riskFlag, comms);
+    patientDataCache.set(pid, m);
+    if(isCurrent(seq, pid)){
+      renderFollowupSection(m);
+      $('exportText').value = buildSummaryText(m);
+    }
+    renderScreeningSummary();
+    renderPatients();
+    form.reset();
+    $('fuActor').value = actor;
+    $('fuRole').value = role;
+    $('fuAction').value = actionCode;
+    const savedRadio = form.querySelector('input[name="flagStatus"][value="' + targetFlagStatus + '"]');
+    if(savedRadio) savedRadio.checked = true;
+    ['fuActor', 'fuNote'].forEach(id => {
+      const el = $(id);
+      el.classList.remove('user-invalid-fallback');
+      el.setAttribute('aria-invalid', 'false');
+      el.removeAttribute('aria-describedby');
+    });
+    $('fuStatus').style.color = 'var(--teal-dark)';
+    $('fuStatus').textContent = '已写回 FHIR：Flag/' + savedFlag.id + ' · Communication/' + savedComm.id;
+  }catch(err){
+    $('fuStatus').style.color = 'var(--red)';
+    $('fuStatus').textContent = '写回失败：' + (err && err.message ? err.message : String(err));
+  }finally{
+    if(curModel) btn.disabled = false;
+  }
+}
 
 loadPatients();
 </script>
